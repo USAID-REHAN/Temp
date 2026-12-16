@@ -358,7 +358,7 @@ export function Layout() {
               <GuestNav />
               <div className="ml-auto flex items-center gap-0.5 sm:gap-2">
                 <Button variant="ghost" to="/login" className="px-3 sm:px-5">Sign in</Button>
-                <Button variant="secondary" to="/register" className="hidden sm:inline-flex">Create account</Button>
+                <Button variant="secondary" to="/register" className="max-sm:hidden">Create account</Button>
                 <button aria-label="Toggle navigation" aria-expanded={drawer} onClick={() => setDrawer(!drawer)} className="flex size-11 items-center justify-center rounded-full text-paper hover:bg-raised/60 lg:hidden">
                   {drawer ? <X size={21} /> : <Menu size={21} />}
                 </button>
@@ -423,7 +423,7 @@ export function Layout() {
             </motion.div>
           )}
         </AnimatePresence>
-        <main id="main" className="relative min-w-0 flex-1">
+        <main id="main" className="relative min-w-0 flex-1 overflow-x-clip">
           <div key={pageKey(shown)} className="route-sweep" aria-hidden />
           <AnimatePresence
             mode="wait"

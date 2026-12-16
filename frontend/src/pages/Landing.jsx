@@ -376,7 +376,7 @@ function TopLearners() {
         <ol>
           {(leaders.data ?? []).map((u, i) => (
             <Reveal as="li" key={u.id} y={14} delay={i * 0.06} className="flex items-center gap-4 border-t border-line-soft py-4 last:border-b sm:gap-5">
-              <span className={cx('w-8 font-display text-2xl font-medium tabular-nums', i === 0 ? 'text-accent' : 'text-faint')}>{u.rank}</span>
+              <span className={cx('w-8 font-display text-2xl font-medium', i === 0 ? 'text-accent' : 'text-faint')}>{u.rank}</span>
               <Avatar user={u} size="size-11" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{u.fullName}</span>
@@ -387,7 +387,7 @@ function TopLearners() {
                   <Flame className="size-4" aria-hidden /> {u.streak}
                 </span>
               )}
-              <span className="text-right font-display text-lg font-medium whitespace-nowrap tabular-nums sm:w-28">{formatNumber(u.xp)} <span className="text-sm font-normal text-mute">XP</span></span>
+              <span className="text-right font-display text-lg font-medium whitespace-nowrap sm:w-28">{formatNumber(u.xp)} <span className="text-sm font-normal text-mute">XP</span></span>
             </Reveal>
           ))}
         </ol>

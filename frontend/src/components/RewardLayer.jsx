@@ -27,7 +27,7 @@ function XpChip({ item }) {
       transition={{ duration: 0.45, ease: EASE }}
       className="panel flex items-center gap-3 py-2.5 pr-5 pl-2.5"
     >
-      <span className="flex h-9 min-w-9 items-center justify-center rounded-xl bg-accent px-2 font-display text-base font-bold text-deep tabular-nums">
+      <span className="flex h-9 min-w-9 items-center justify-center rounded-xl bg-accent px-2 font-display text-base font-bold text-deep">
         <CountUp to={item.xp} />
       </span>
       <span className="leading-tight">
@@ -104,7 +104,7 @@ function LevelUp({ level, rank, onDone }) {
           className="relative flex size-36 items-center justify-center rounded-full"
           style={{ background: 'conic-gradient(from 200deg, var(--accent-deep), var(--accent-hi), var(--accent-deep))' }}
         >
-          <span className="flex size-[8.4rem] items-center justify-center rounded-full bg-deep font-display text-7xl font-bold tabular-nums">{level}</span>
+          <span className="flex size-[8.4rem] items-center justify-center rounded-full bg-deep font-display text-7xl font-bold">{level}</span>
         </motion.div>
         <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.5, ease: EASE }} className="mt-8 font-display text-4xl font-bold tracking-tight">
           Level {level} reached

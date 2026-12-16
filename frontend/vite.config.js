@@ -7,6 +7,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { port: 5173 },
   build: {
+    // The Content-Security-Policy in vercel.json allows fonts from this origin only, not data: URLs.
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
     rolldownOptions: {
       output: {
         // Libraries change less often than app code, so ship them as separate cacheable files.

@@ -54,7 +54,7 @@ function MyCourses({ courses }) {
 function Analytics() {
   const a = useApi('/analytics/instructor')
   if (a.error) return <ErrorState error={a.error} onRetry={a.reload} />
-  if (!a.data) return <div className="grid gap-5 lg:grid-cols-2"><Skeleton className="h-72" /><Skeleton className="h-72" /></div>
+  if (!a.data) return <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2"><Skeleton className="h-72" /><Skeleton className="h-72" /></div>
   const { totals, courses, hardestLessons, enrollmentsByDay } = a.data
   const stats = [
     ['Published courses', `${totals.published} of ${totals.courses}`],
@@ -77,7 +77,7 @@ function Analytics() {
         ))}
       </dl>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
         <ChartFrame
           title="New enrollments"
           subtitle="Students enrolling in your courses per day, last 30 days."

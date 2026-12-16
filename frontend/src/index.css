@@ -41,7 +41,6 @@
 
   --color-defend: #00d9ff;
   --color-defend-hi: #8cecff;
-  --color-defend-deep: #12b4e6;
   --color-attack: #ff244f;
   --color-attack-hi: #ff8ba0;
 
@@ -311,6 +310,10 @@
     .hero-core { right: 50%; translate: 50% 0; width: min(112vw, 42rem); }
     .hero-switch { right: 50%; }
   }
+  @media (max-width: 767px) {
+    .page-heading::before { opacity: 0.5; }
+    .hero::before { background: linear-gradient(rgb(3 7 18 / 0.9) 45%, rgb(3 7 18 / 0.15) 75%, var(--color-ink)); }
+  }
 
   /* ---- landing sections ----------------------------------------------------------------- */
   .hall-art { display: none; }
@@ -404,6 +407,11 @@
   }
   .print-sheet * { color: #060e13 !important; border-color: #c3c8da !important; -webkit-text-fill-color: currentColor !important; }
   .print-sheet .sheet-art { display: none !important; }
+  .print-sheet .silver { background: none !important; }
+  /* Only the sheet is left on the page, so drop the space the app keeps around it. */
+  body:has(.print-sheet) #root > *, body:has(.print-sheet) main, body:has(.print-sheet) main * { min-height: 0; }
+  body:has(.print-sheet) main div:has(> .print-sheet), body:has(.print-sheet) main div:has(.print-sheet) { margin: 0; padding: 0; }
+  .print-sheet { max-width: none !important; padding: 10mm 14mm !important; break-inside: avoid; }
   @page { size: A4 landscape; margin: 12mm; }
 }
 

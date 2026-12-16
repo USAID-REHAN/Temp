@@ -128,7 +128,7 @@ export default function CourseDetail() {
             {viewer?.isEnrolled ? (
               <>
                 <div className="flex items-baseline justify-between">
-                  <p className="font-display text-4xl font-medium tabular-nums">{viewer.progress}%</p>
+                  <p className="font-display text-4xl font-medium">{viewer.progress}%</p>
                   <p className="text-sm text-mute">{done.size} of {c.lessons.length} lessons</p>
                 </div>
                 <ProgressBar value={viewer.progress} className="mt-3" tone={viewer.progress === 100 ? 'pass' : 'signal'} label="Course progress" />

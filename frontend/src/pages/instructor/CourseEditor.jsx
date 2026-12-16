@@ -535,7 +535,7 @@ function LessonList({ course, onEdit, onAdd, reload }) {
                     {l.hasQuiz ? ', quiz' : ''}
                   </p>
                 </div>
-                {!l.hasQuiz && <Badge tone="signal" className="hidden sm:inline-flex">No quiz</Badge>}
+                {!l.hasQuiz && <Badge tone="signal" className="max-sm:hidden">No quiz</Badge>}
                 <Button variant="secondary" size="sm" icon={Pencil} onClick={() => onEdit(l.id)}>Edit</Button>
                 <Button variant="ghost" size="sm" icon={Trash2} onClick={() => setDeleting(l)} aria-label={`Delete ${l.title}`} />
               </li>

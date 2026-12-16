@@ -572,7 +572,7 @@ flowchart TB
 
   subgraph Shared["Shared building blocks"]
     UI["ui.jsx: Button, Field, Modal, Tabs, Badge,<br/>StatusBadge, Ring, ProgressBar, AnimatedNumber, EmptyState"]
-    BR["brand.jsx: Logo, CipherText"]
+    BR["brand.jsx: Logo, IconFor"]
     HK["hooks.js: useApi, useDocumentTitle"]
     RW["rewards.js: announceRewards event bus"]
     AX["api.js: axios + JWT interceptors"]

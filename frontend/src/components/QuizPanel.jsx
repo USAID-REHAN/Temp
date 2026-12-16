@@ -30,7 +30,7 @@ function ScoreDial({ score, passed, passingScore }) {
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-faint)" strokeWidth={stroke} strokeDasharray={`2 ${c}`} strokeDashoffset={-c * (passingScore / 100) + 1} />
         <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={tone} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} style={{ strokeDashoffset: offset }} />
       </svg>
-      <motion.span className="absolute inset-0 flex items-center justify-center font-display text-4xl font-semibold tabular-nums" style={{ color: tone }}>{text}</motion.span>
+      <motion.span className="absolute inset-0 flex items-center justify-center font-display text-4xl font-semibold" style={{ color: tone }}>{text}</motion.span>
     </div>
   )
 }
