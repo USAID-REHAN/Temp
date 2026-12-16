@@ -22,12 +22,12 @@ export function MissionMap({ lessons, currentId, linkable = true, onNavigate, co
               className={cx(
                 'relative flex items-center justify-center rounded-full border-2 font-display font-bold transition-colors',
                 compact ? 'size-6 text-[10px]' : 'size-8 text-xs',
-                l.completed ? 'border-defend bg-defend text-deep' : current ? 'border-defend bg-ink text-defend-hi' : 'border-line bg-ink text-faint',
+                l.completed ? 'border-accent bg-accent text-deep' : current ? 'border-accent bg-ink text-accent-hi' : 'border-line bg-ink text-faint',
               )}
             >
               {current && !l.completed && (
                 <motion.span
-                  className="absolute -inset-1.5 rounded-full border-2 border-defend"
+                  className="absolute -inset-1.5 rounded-full border-2 border-accent"
                   animate={{ scale: [1, 1.35], opacity: [0.7, 0] }}
                   transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }}
                   aria-hidden
@@ -39,7 +39,7 @@ export function MissionMap({ lessons, currentId, linkable = true, onNavigate, co
               <span className="relative w-[2px] flex-1 bg-line-soft" aria-hidden>
                 {l.completed && (
                   <motion.span
-                    className="absolute inset-0 origin-top bg-defend"
+                    className="absolute inset-0 origin-top bg-accent"
                     initial={{ scaleY: 0 }}
                     animate={{ scaleY: 1 }}
                     transition={{ duration: 0.5, ease: EASE, delay: Math.min(i, 12) * 0.04 }}

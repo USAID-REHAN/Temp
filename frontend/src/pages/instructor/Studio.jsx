@@ -8,8 +8,8 @@ import { useApi, useDocumentTitle } from '../../lib/hooks'
 
 function CourseRow({ c }) {
   return (
-    <li className="panel flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
-      <div className="h-20 w-full shrink-0 overflow-hidden rounded-[var(--radius-control)] sm:w-32">
+    <li className="panel group flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+      <div className="h-28 w-full shrink-0 overflow-hidden rounded-[var(--radius-control)] sm:h-24 sm:w-40">
         <CourseThumb course={c} className="h-full" />
       </div>
       <div className="min-w-0 flex-1">
@@ -68,11 +68,11 @@ function Analytics() {
 
   return (
     <div className="space-y-5">
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-panel)] border border-line-soft bg-line-soft md:grid-cols-3 xl:grid-cols-6">
+      <dl className="stat-grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
         {stats.map(([k, v]) => (
-          <div key={k} className="bg-panel p-4">
+          <div key={k} className="lit px-4 py-5 sm:px-5">
             <dt className="text-sm text-mute">{k}</dt>
-            <dd className="mt-1 font-display text-2xl font-semibold tabular-nums">{v}</dd>
+            <dd className="mt-2 font-display text-[1.7rem] leading-tight font-medium">{v}</dd>
           </div>
         ))}
       </dl>
@@ -104,7 +104,7 @@ function Analytics() {
         <p className="mt-0.5 text-sm text-mute">Lowest average quiz scores. Consider adding examples or rewording questions here.</p>
         {hardestLessons.length ? (
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[34rem] text-[15px]">
+            <table className="data-table w-full min-w-[34rem] text-[15px]">
               <thead>
                 <tr className="border-b border-line text-left text-sm text-mute">
                   <th className="py-2 pr-4 font-medium">Lesson</th>
@@ -157,7 +157,7 @@ export default function Studio() {
       {tab === 'courses' ? <MyCourses courses={courses} /> : <Analytics />}
       {tab === 'courses' && courses.data?.some((c) => c.status === 'PENDING_REVIEW') && (
         <p className="mt-4 text-sm text-mute">
-          Courses in review are locked for students until an administrator approves them. <Link to="/courses" className="text-defend-hi hover:underline">Browse the catalog</Link>
+          Courses in review are locked for students until an administrator approves them. <Link to="/courses" className="text-accent-hi hover:underline">Browse the catalog</Link>
         </p>
       )}
     </div>

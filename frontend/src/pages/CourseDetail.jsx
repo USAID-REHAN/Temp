@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext'
 import { api, errorMessage } from '../lib/api'
 import { formatHours, formatNumber, statusLabel, timeAgo } from '../lib/format'
 import { useApi, useDocumentTitle } from '../lib/hooks'
+import { sideOf, useSide } from '../lib/side'
 import { NotFound } from './Status'
 
 function ReviewForm({ courseId, existing, onSaved }) {
@@ -36,7 +37,7 @@ function ReviewForm({ courseId, existing, onSaved }) {
       <div className="mt-3 flex gap-1" role="radiogroup" aria-label="Rating" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => setRating(n)} onMouseEnter={() => setHover(n)} className="rounded p-0.5">
-            <Star className={cx('size-7 transition-transform', n <= (hover || rating) ? 'scale-110 fill-[#ffc65c] text-[#ffc65c]' : 'text-line')} />
+            <Star className={cx('size-7 transition-transform', n <= (hover || rating) ? 'scale-110 fill-accent text-accent' : 'text-line')} />
           </button>
         ))}
       </div>
@@ -58,6 +59,7 @@ export default function CourseDetail() {
   const [showAll, setShowAll] = useState(false)
   const [enrolling, setEnrolling] = useState(false)
   useDocumentTitle(c?.title)
+  useSide(sideOf(c?.category.slug))
 
   if (course.error?.response?.status === 404) return <NotFound />
   if (course.error) return <ErrorState error={course.error} onRetry={course.reload} />
@@ -86,21 +88,19 @@ export default function CourseDetail() {
   return (
     <div>
       {c.status !== 'PUBLISHED' && (
-        <div className="mb-6 rounded-[var(--radius-control)] border border-defend/40 bg-defend/10 px-4 py-3 text-[15px]">
-          <strong className="text-defend-hi">{statusLabel[c.status]}.</strong> Only the instructor and administrators can see this course until it is published.
+        <div className="relative z-10 mb-6 rounded-[var(--radius-control)] border border-ice/40 bg-ice/10 px-4 py-3 text-[15px]">
+          <strong className="text-ice">{statusLabel[c.status]}.</strong> Only the instructor and administrators can see this course until it is published.
           {c.reviewNote && <span className="mt-1 block text-mute">Reviewer note: {c.reviewNote}</span>}
         </div>
       )}
 
-      <section className="panel relative overflow-hidden">
-        <div className="absolute inset-0 opacity-40" aria-hidden><CourseThumb course={c} className="h-full" /></div>
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--color-panel)_30%,transparent)]" aria-hidden />
-        <div className="team-rule relative" aria-hidden />
-        <div className="relative grid grid-cols-[minmax(0,1fr)] gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <section className="course-hero">
+        <div className="course-hero-art" aria-hidden><CourseThumb course={c} className="h-full" /></div>
+        <div className="relative grid grid-cols-[minmax(0,1fr)] items-end gap-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
           <div>
-            <Link to={`/courses?category=${c.category.slug}`} className="inline-flex rounded-full border border-line-soft bg-deep/60 px-3 py-0.5 text-sm text-defend-hi hover:text-paper">{c.category.name}</Link>
-            <h1 className="mt-4 max-w-3xl text-[2.2rem] font-bold sm:text-[3.4rem]">{c.title}</h1>
-            <p className="mt-4 max-w-2xl text-lg text-paper/85">{c.description}</p>
+            <Link to={`/courses?category=${c.category.slug}`} className="tag-pill transition-colors hover:text-paper"><span className="signal-dot" />{c.category.name}</Link>
+            <h1 className="silver mt-6 max-w-3xl text-[2.3rem] sm:text-[3.6rem]">{c.title}</h1>
+            <p className="mt-5 max-w-2xl text-lg text-paper/85">{c.description}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] text-mute">
               <LevelBars level={c.level} />
               <span className="inline-flex items-center gap-1.5"><BookOpen className="size-4" aria-hidden />{c.lessonCount} lessons</span>
@@ -117,17 +117,18 @@ export default function CourseDetail() {
             {c.tags?.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-2">
                 {c.tags.map((t) => (
-                  <Link key={t} to={`/courses?search=${encodeURIComponent(t)}`} className="rounded-full border border-line px-2.5 py-0.5 text-sm text-mute hover:border-mute hover:text-paper">{t}</Link>
+                  <Link key={t} to={`/courses?search=${encodeURIComponent(t)}`} className="rounded-full bg-deep/50 px-3 py-1 text-sm text-mute ring-1 ring-line ring-inset transition-[color,box-shadow] hover:text-paper hover:ring-accent/60">{t}</Link>
                 ))}
               </div>
             )}
           </div>
 
-          <aside className="self-start rounded-[var(--radius-panel)] border border-line bg-ink/80 p-5 shadow-2xl shadow-black/30 backdrop-blur-xl">
+          <aside className="panel overflow-hidden p-6 shadow-[0_30px_80px_-40px_var(--accent)]">
+            <div className="team-rule absolute inset-x-0 top-0" aria-hidden />
             {viewer?.isEnrolled ? (
               <>
                 <div className="flex items-baseline justify-between">
-                  <p className="font-display text-3xl font-semibold">{viewer.progress}%</p>
+                  <p className="font-display text-4xl font-medium tabular-nums">{viewer.progress}%</p>
                   <p className="text-sm text-mute">{done.size} of {c.lessons.length} lessons</p>
                 </div>
                 <ProgressBar value={viewer.progress} className="mt-3" tone={viewer.progress === 100 ? 'pass' : 'signal'} label="Course progress" />
@@ -152,15 +153,15 @@ export default function CourseDetail() {
         </div>
       </section>
 
-      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 space-y-10">
+      <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-14">
           {c.objectives?.length > 0 && (
             <section aria-labelledby="objectives">
-              <h2 id="objectives" className="text-2xl">What you will be able to do</h2>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+              <h2 id="objectives" className="text-3xl">What you will be able to do</h2>
+              <ul className="mt-6 grid gap-x-8 sm:grid-cols-2">
                 {c.objectives.slice(0, 8).map((o, i) => (
-                  <li key={i} className="flex gap-3 text-[15px] text-paper/90">
-                    <Check className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+                  <li key={i} className="flex gap-3 border-t border-line-soft py-3.5 text-[15px] text-paper/90">
+                    <Check className="mt-1 size-4 shrink-0 text-accent" aria-hidden />
                     {o}
                   </li>
                 ))}
@@ -170,7 +171,7 @@ export default function CourseDetail() {
 
           <section aria-labelledby="syllabus">
             <div className="flex items-end justify-between">
-              <h2 id="syllabus" className="text-2xl">Syllabus</h2>
+              <h2 id="syllabus" className="text-3xl">Syllabus</h2>
               <p className="text-sm text-mute">{c.lessons.length} lessons, {formatHours(c.totalMinutes)}</p>
             </div>
             <div className="panel mt-5 p-4 sm:p-5">
@@ -188,7 +189,7 @@ export default function CourseDetail() {
           </section>
 
           <section aria-labelledby="reviews">
-            <h2 id="reviews" className="text-2xl">Reviews</h2>
+            <h2 id="reviews" className="text-3xl">Reviews</h2>
             <div className="mt-5 space-y-4">
               {viewer?.isEnrolled && <ReviewForm key={viewer.myReview?.rating ?? 'new'} courseId={c.id} existing={viewer.myReview} onSaved={() => { course.reload(); reviews.reload(); refresh() }} />}
               {reviews.data?.length === 0 && <p className="text-mute">No reviews yet. Learners who enroll can leave the first one.</p>}
@@ -209,7 +210,7 @@ export default function CourseDetail() {
         </div>
 
         <aside className="space-y-4" aria-labelledby="similar">
-          <h2 id="similar" className="flex items-center gap-2 text-xl"><Sparkles className="size-5 text-defend-hi" aria-hidden />Similar courses</h2>
+          <h2 id="similar" className="flex items-center gap-2 text-xl"><Sparkles className="size-5 text-accent" aria-hidden />Similar courses</h2>
           <p className="text-sm text-mute">Picked by comparing course content with TF-IDF similarity.</p>
           {similar.data?.map(({ course: s, similarity }) => (
             <CourseCard key={s.id} course={s}>

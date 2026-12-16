@@ -7,19 +7,20 @@ import { Button, Spinner } from '../components/ui'
 import { formatDate, formatHours, levelLabel } from '../lib/format'
 import { useApi, useDocumentTitle } from '../lib/hooks'
 
-function Corner({ className, tone = 'defend' }) {
-  return <span className={`absolute size-6 ${tone === 'attack' ? 'border-attack' : 'border-defend'} ${className}`} aria-hidden />
+function Corner({ className }) {
+  return <span className={`absolute size-7 border-accent ${className}`} aria-hidden />
 }
 
 /** The certificate itself. Prints on white A4 landscape with the app chrome hidden. */
 function Certificate({ cert }) {
   return (
-    <article className="print-sheet relative mx-auto max-w-4xl overflow-hidden rounded-[var(--radius-panel)] border border-line bg-panel px-6 py-12 text-center sm:px-14 sm:py-16">
+    <article className="print-sheet panel mx-auto max-w-4xl overflow-hidden px-6 py-14 text-center shadow-[0_40px_120px_-60px_var(--accent)] sm:px-14 sm:py-20">
       <div className="team-rule absolute inset-x-0 top-0" aria-hidden />
-      <Corner tone="attack" className="top-4 left-4 border-t-2 border-l-2" />
+      <Corner className="top-4 left-4 border-t-2 border-l-2" />
       <Corner className="top-4 right-4 border-t-2 border-r-2" />
-      <Corner tone="attack" className="bottom-4 left-4 border-b-2 border-l-2" />
+      <Corner className="bottom-4 left-4 border-b-2 border-l-2" />
       <Corner className="right-4 bottom-4 border-r-2 border-b-2" />
+      <div className="sheet-art" aria-hidden />
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.04]" aria-hidden>
         <LogoMark className="size-[28rem]" />
       </div>
@@ -27,13 +28,13 @@ function Certificate({ cert }) {
       <div className="relative">
         <div className="flex items-center justify-center gap-2.5">
           <LogoMark className="size-9" />
-          <span className="font-display text-xl font-bold tracking-tight">CipherHall</span>
+          <span className="font-display text-xl font-semibold tracking-tight">CipherHall</span>
         </div>
         <p className="mt-8 text-[15px] text-mute">Certificate of completion</p>
         <p className="mt-6 text-mute">This certifies that</p>
-        <h1 className="mt-2 text-4xl font-bold sm:text-[3.4rem]">{cert.studentName}</h1>
+        <h1 className="silver mt-2 text-4xl sm:text-[3.6rem]">{cert.studentName}</h1>
         <p className="mt-5 text-mute">has completed every lesson of</p>
-        <h2 className="mx-auto mt-2 max-w-2xl text-2xl leading-snug text-defend-hi sm:text-3xl">{cert.courseTitle}</h2>
+        <h2 className="mx-auto mt-2 max-w-2xl text-2xl leading-snug text-accent-hi sm:text-3xl">{cert.courseTitle}</h2>
 
         <dl className="mx-auto mt-10 grid max-w-2xl grid-cols-2 gap-6 text-left sm:grid-cols-4">
           {[
@@ -69,26 +70,26 @@ export default function Verify() {
   return (
     <div>
       <div className="no-print mx-auto max-w-2xl text-center">
-        <ShieldCheck className="mx-auto size-10 text-defend-hi" aria-hidden />
-        <h1 className="mt-4 text-3xl sm:text-4xl">Verify a certificate</h1>
-        <p className="mt-2 text-mute">Enter the code printed on the certificate, for example CH-1A2B-3C4D.</p>
+        <ShieldCheck className="mx-auto size-9 text-accent" strokeWidth={1.4} aria-hidden />
+        <h1 className="silver mt-4 text-[2.4rem] sm:text-[3.4rem]">Verify a certificate</h1>
+        <p className="mt-4 text-[17px] text-mute">Enter the code printed on the certificate, for example CH-1A2B-3C4D.</p>
         <form
-          className="mx-auto mt-6 flex max-w-md gap-2"
+          className="mx-auto mt-8 flex max-w-lg gap-1.5 rounded-full bg-deep/80 p-1.5 ring-1 ring-line transition-shadow focus-within:shadow-[0_0_50px_-12px_var(--accent)] focus-within:ring-accent"
           onSubmit={(e) => {
             e.preventDefault()
             if (input.trim()) navigate(`/verify/${encodeURIComponent(input.trim().toUpperCase())}`)
           }}
         >
           <label htmlFor="verify-code" className="sr-only">Certificate code</label>
-          <input id="verify-code" value={input} onChange={(e) => setInput(e.target.value)} placeholder="CH-1A2B-3C4D" className="field h-11 font-mono uppercase" />
-          <Button type="submit" size="lg">Verify</Button>
+          <input id="verify-code" value={input} onChange={(e) => setInput(e.target.value)} placeholder="CH-1A2B-3C4D" className="min-w-0 flex-1 rounded-full bg-transparent px-5 font-mono uppercase outline-none placeholder:text-faint" />
+          <Button type="submit">Verify</Button>
         </form>
       </div>
 
-      <div className="mt-10">
+      <div className="mt-14">
         {code && result.loading && !result.data && <Spinner label="Checking the code" />}
         {notFound && (
-          <div className="no-print panel mx-auto max-w-lg border-fail/40 p-6 text-center" role="alert">
+          <div className="no-print panel mx-auto max-w-lg p-8 text-center [--accent:var(--color-fail)]" role="alert">
             <CircleX className="mx-auto size-8 text-fail" aria-hidden />
             <h2 className="mt-3 text-xl">No certificate matches {code}</h2>
             <p className="mt-1 text-mute">Check the code for typos. Codes look like CH-1A2B-3C4D.</p>

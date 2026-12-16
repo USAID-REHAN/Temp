@@ -5,12 +5,12 @@ import { useDocumentTitle } from '../lib/hooks'
 
 function StatusPage({ code, icon: Icon, title, children, actions }) {
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center py-20 text-center">
-      <Icon className="size-10 text-defend-hi" aria-hidden />
+    <div className="status-scene">
+      <span className="icon-disc size-16"><Icon className="size-7" strokeWidth={1.5} aria-hidden /></span>
       <p className="mt-6 font-mono text-sm text-faint">HTTP {code}</p>
-      <h1 className="mt-2 text-4xl">{title}</h1>
-      <p className="mt-3 text-mute">{children}</p>
-      <div className="mt-8 flex gap-3">{actions}</div>
+      <h1 className="silver mt-3 text-[2.6rem] sm:text-6xl">{title}</h1>
+      <p className="mt-5 max-w-lg text-lg text-mute">{children}</p>
+      <div className="mt-9 flex flex-wrap justify-center gap-3">{actions}</div>
     </div>
   )
 }

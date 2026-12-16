@@ -1,4 +1,4 @@
-import '@fontsource-variable/geist/wght.css'
+import '@fontsource-variable/mona-sans/wdth.css'
 import '@fontsource-variable/jetbrains-mono/wght.css'
 import './index.css'
 
@@ -12,6 +12,7 @@ import { Layout } from './components/Layout'
 import { GuestOnly, ProtectedRoute } from './components/guards'
 import { Spinner } from './components/ui'
 import { AuthProvider } from './context/AuthContext'
+import { startPointerEffects } from './lib/pointer'
 import Landing from './pages/Landing'
 import { NotFound } from './pages/Status'
 
@@ -48,6 +49,8 @@ const Admin = lazy(pages.admin)
 // between pages never waits on a download (and never flashes a loading state).
 const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1200))
 idle(() => ['auth', 'catalog', 'course', 'lesson', 'dashboard', 'leaderboard', 'certificates', 'verify', 'profile'].forEach((k) => pages[k]().catch(() => {})))
+
+startPointerEffects()
 
 const STAFF = ['INSTRUCTOR', 'ADMIN']
 
@@ -96,9 +99,9 @@ createRoot(document.getElementById('root')).render(
           position="bottom-right"
           toastOptions={{
             duration: 4000,
-            style: { background: 'var(--color-raised)', color: 'var(--color-paper)', border: '1px solid var(--color-line)', borderRadius: '12px', fontSize: '15px', boxShadow: '0 16px 40px -12px rgb(0 0 0 / 0.6)' },
+            style: { background: 'linear-gradient(120deg, color-mix(in oklab, var(--accent) 12%, var(--color-panel)), var(--color-panel) 60%)', color: 'var(--color-paper)', border: '1px solid color-mix(in oklab, var(--accent) 30%, var(--color-line))', borderRadius: '14px', padding: '12px 16px', fontSize: '15px', boxShadow: '0 20px 50px -16px rgb(0 0 0 / 0.9)' },
             success: { iconTheme: { primary: 'var(--color-defend)', secondary: 'var(--color-deep)' } },
-            error: { iconTheme: { primary: 'var(--color-attack)', secondary: 'var(--color-deep)' } },
+            error: { iconTheme: { primary: 'var(--color-fail)', secondary: 'var(--color-deep)' } },
           }}
         />
         </CommandPaletteProvider>

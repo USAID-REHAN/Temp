@@ -27,7 +27,7 @@ function XpChip({ item }) {
       transition={{ duration: 0.45, ease: EASE }}
       className="panel flex items-center gap-3 py-2.5 pr-5 pl-2.5"
     >
-      <span className="flex h-9 min-w-9 items-center justify-center rounded-xl bg-defend px-2 font-display text-base font-bold text-deep tabular-nums">
+      <span className="flex h-9 min-w-9 items-center justify-center rounded-xl bg-accent px-2 font-display text-base font-bold text-deep tabular-nums">
         <CountUp to={item.xp} />
       </span>
       <span className="leading-tight">
@@ -52,9 +52,9 @@ function AchievementCard({ a }) {
         initial={{ rotate: -30, scale: 0.4 }}
         animate={{ rotate: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.15 }}
-        className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#ffc65c]/40 bg-[#ffc65c]/12"
+        className="icon-disc size-11 shrink-0"
       >
-        <IconFor name={a.icon} className="size-5 text-[#ffc65c]" aria-hidden />
+        <IconFor name={a.icon} className="size-5 text-accent" aria-hidden />
       </motion.span>
       <span className="leading-tight">
         <span className="block text-sm text-mute">Achievement unlocked</span>
@@ -64,7 +64,7 @@ function AchievementCard({ a }) {
   )
 }
 
-/** Full-screen level-up moment: the new level number lands inside two expanding team rings. */
+/** Full-screen level-up moment: the new level number lands inside two expanding rings. */
 function LevelUp({ level, rank, onDone }) {
   useEffect(() => {
     const t = setTimeout(onDone, 3800)
@@ -90,7 +90,7 @@ function LevelUp({ level, rank, onDone }) {
           <motion.span
             key={i}
             className="absolute top-[4.5rem] left-1/2 size-36 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
-            style={{ borderColor: i ? 'var(--color-defend)' : 'var(--color-attack)' }}
+            style={{ borderColor: i ? 'var(--accent)' : 'var(--color-ice)' }}
             initial={{ scale: 0.6, opacity: 0.9 }}
             animate={{ scale: 3.2, opacity: 0 }}
             transition={{ duration: 1.6, ease: 'easeOut', delay: 0.25 + i * 0.25 }}
@@ -102,7 +102,7 @@ function LevelUp({ level, rank, onDone }) {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 220, damping: 15 }}
           className="relative flex size-36 items-center justify-center rounded-full"
-          style={{ background: 'conic-gradient(from 200deg, var(--color-attack), var(--color-defend), var(--color-attack))' }}
+          style={{ background: 'conic-gradient(from 200deg, var(--accent-deep), var(--accent-hi), var(--accent-deep))' }}
         >
           <span className="flex size-[8.4rem] items-center justify-center rounded-full bg-deep font-display text-7xl font-bold tabular-nums">{level}</span>
         </motion.div>

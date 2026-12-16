@@ -1,13 +1,14 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Bot, Flame, ShieldCheck, ArrowRight, ArrowUpRight, Award, Layers, BookOpen } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
+import { ArrowRight, ArrowUpRight, Award, BookOpen, Bot, Crosshair, Flame, Layers, ShieldCheck } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import Network from '../components/Network'
-import { iconFor } from '../components/brand'
-import { Avatar, Button, EASE, cx } from '../components/ui'
+import { LogoMark, iconFor } from '../components/brand'
+import { SecurityCore } from '../components/SecurityCore'
+import { Avatar, Button, EASE, Reveal, Skeleton, cx } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { formatNumber } from '../lib/format'
 import { useApi, useDocumentTitle } from '../lib/hooks'
+import { sideOf } from '../lib/side'
 
 /** Three real lesson topics, each shown from both sides. */
 const SCENARIOS = [
@@ -94,118 +95,236 @@ const SCENARIOS = [
   },
 ]
 
+const SIDES = [
+  { id: 'defend', label: 'Defend', icon: ShieldCheck },
+  { id: 'attack', label: 'Attack', icon: Crosshair },
+]
+
 function CodeLine({ line }) {
   if (line.t === 'blank') return <span className="block h-[1.6em]" />
-  const tone = { comment: 'text-faint', code: 'text-paper', payload: 'text-attack-hi', safe: 'text-defend-hi' }[line.t]
+  const tone = { comment: 'text-faint', code: 'text-paper', payload: 'text-accent-hi', safe: 'text-accent-hi' }[line.t]
   return <span className={cx(line.inline ? 'inline' : 'block', 'break-all whitespace-pre-wrap', tone)}>{line.s}</span>
 }
 
-/** Hero demo: one vulnerable snippet and its fix, flipped with a two-team switch. */
-function AttackDefend() {
-  const [scenario, setScenario] = useState(0)
-  const [side, setSide] = useState('attack')
+/**
+ * Flips between the two sides by itself until someone takes over, so the idea lands without a
+ * click. It holds still while hovered or focused, and never moves alone under reduced motion.
+ */
+function useSides(first, every, onCycle) {
+  const [side, setSide] = useState(first)
   const [touched, setTouched] = useState(false)
   const [paused, setPaused] = useState(false)
   const reduce = useReducedMotion()
-  const s = SCENARIOS[scenario]
-  const v = s[side]
-  const attack = side === 'attack'
-
-  // Until someone interacts, the demo flips sides by itself so the idea lands without a click.
-  // It holds still while hovered or focused, and never moves on its own under reduced motion.
+  const cycle = useRef(onCycle)
+  useEffect(() => {
+    cycle.current = onCycle
+  })
   useEffect(() => {
     if (touched || paused || reduce) return
     const t = setTimeout(() => {
-      if (side === 'attack') setSide('defend')
-      else {
-        setSide('attack')
-        setScenario((n) => (n + 1) % SCENARIOS.length)
-      }
-    }, 4200)
+      if (side !== first) cycle.current?.()
+      setSide(side === 'attack' ? 'defend' : 'attack')
+    }, every)
     return () => clearTimeout(t)
-  }, [side, touched, paused, reduce])
+  }, [side, touched, paused, reduce, every, first])
+  return {
+    side,
+    pick: (next) => {
+      setTouched(true)
+      if (next) setSide(next)
+    },
+    hold: {
+      onMouseEnter: () => setPaused(true),
+      onMouseLeave: () => setPaused(false),
+      onFocus: () => setPaused(true),
+      onBlur: () => setPaused(false),
+    },
+  }
+}
 
-  const pick = (fn) => {
-    setTouched(true)
-    fn()
+/** The headline is the control: each line lights the core in its own colour. */
+function Hero() {
+  const { user } = useAuth()
+  const { side, pick, hold } = useSides('defend', 7000)
+  const root = useRef(null)
+  const reduce = useReducedMotion()
+
+  const onMove = (e) => {
+    if (reduce || e.pointerType !== 'mouse') return
+    const r = root.current.getBoundingClientRect()
+    root.current.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3))
+    root.current.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3))
   }
 
-  return (
-    <div
-      className="relative"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-    >
-      <div
-        className="pointer-events-none absolute -inset-10 -z-10 opacity-70 blur-3xl transition-[background] duration-700"
-        style={{ background: `radial-gradient(closest-side, color-mix(in oklab, var(--color-${side}) 22%, transparent), transparent)` }}
-        aria-hidden
-      />
-      <div className="panel overflow-hidden">
-        <motion.div className="h-[3px]" animate={{ backgroundColor: attack ? 'var(--color-attack)' : 'var(--color-defend)' }} transition={{ duration: 0.4 }} aria-hidden />
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-4 py-3 sm:px-5">
-          <div className="flex flex-wrap gap-1" role="tablist" aria-label="Topic">
-            {SCENARIOS.map((sc, i) => (
-              <button
-                key={sc.id}
-                role="tab"
-                aria-selected={i === scenario}
-                onClick={() => pick(() => setScenario(i))}
-                className={cx('rounded-lg px-2.5 py-1 text-sm transition-colors', i === scenario ? 'bg-raised text-paper' : 'text-faint hover:text-mute')}
-              >
-                {sc.name}
-              </button>
-            ))}
-          </div>
-          <div className="relative flex rounded-full border border-line-soft bg-deep p-0.5" role="radiogroup" aria-label="Side">
-            {['attack', 'defend'].map((k) => (
-              <button
-                key={k}
-                role="radio"
-                aria-checked={side === k}
-                onClick={() => pick(() => setSide(k))}
-                className={cx('relative z-10 rounded-full px-3.5 py-1 text-sm font-semibold capitalize transition-colors', side === k ? 'text-deep' : 'text-mute hover:text-paper')}
-              >
-                {side === k && (
-                  <motion.span layoutId="side-pill" className={cx('absolute inset-0 -z-10 rounded-full', k === 'attack' ? 'bg-attack' : 'bg-defend')} transition={{ type: 'spring', stiffness: 500, damping: 38 }} />
-                )}
-                {k}
-              </button>
-            ))}
-          </div>
-        </div>
+  const line = (s) => ({
+    className: cx('hero-line', s === side ? 'is-lit' : 'is-dim'),
+    'data-side': s,
+    onPointerEnter: (e) => e.pointerType === 'mouse' && pick(s),
+    onClick: () => pick(s),
+  })
 
-        <div className="p-4 sm:p-5">
-          <p className="text-sm text-mute">{s.lesson}</p>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={`${s.id}-${side}`}
-              initial={{ opacity: 0, x: attack ? -14 : 14, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, x: attack ? 14 : -14, filter: 'blur(4px)' }}
-              transition={{ duration: 0.28, ease: EASE }}
+  return (
+    <section ref={root} className="hero" data-side={side} onPointerMove={onMove}>
+      <img src="/art/valley-defend.webp" alt="" className={cx('hero-sky', side === 'defend' ? 'opacity-100' : 'opacity-0')} fetchPriority="high" />
+      <img src="/art/valley-attack.webp" alt="" className={cx('hero-sky', side === 'attack' ? 'opacity-100' : 'opacity-0')} />
+      <SecurityCore side={side} />
+      <div className="mx-auto w-full max-w-[84rem] px-5 pt-14 pb-16 sm:px-8 lg:px-12 lg:pt-6">
+        <motion.div className="max-w-[46rem]" initial="hide" animate="show" transition={{ staggerChildren: 0.09, delayChildren: 0.1 }}>
+          {[
+            <p key="tag" className="tag-pill"><span className="signal-dot" />Cybersecurity training</p>,
+            <h1 key="title" className="mt-7 text-[clamp(2.45rem,5.35vw,5.1rem)]">
+              <span {...line('attack')}>Think like a hacker.</span>{' '}
+              <span {...line('defend')}>Defend like a pro.</span>
+            </h1>,
+            <p key="text" className="mt-7 max-w-[34rem] text-lg leading-relaxed text-mute">Learn how attacks work and how to stop them. Practice with guided lessons, get help from an AI tutor, and earn verifiable certificates.</p>,
+            <div key="actions" className="mt-9 flex flex-wrap gap-3">
+              <Button size="lg" to={user ? '/dashboard' : '/register'}>{user ? 'Dashboard' : 'Start learning free'} <ArrowRight size={18} aria-hidden /></Button>
+              <Button size="lg" variant="secondary" to="/courses" icon={BookOpen}>Browse courses</Button>
+            </div>,
+          ].map((item) => (
+            <motion.div key={item.key} variants={{ hide: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0 } }} transition={{ duration: 0.9, ease: EASE }}>{item}</motion.div>
+          ))}
+        </motion.div>
+      </div>
+      <div className="hero-switch" role="group" aria-label="Show the core as" {...hold}>
+        {SIDES.map(({ id, label, icon: Icon }) => (
+          <button key={id} type="button" aria-pressed={side === id} onClick={() => pick(id)} className={cx('relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors', side === id ? 'text-paper' : 'text-mute hover:text-paper')}>
+            {side === id && <motion.span layoutId="hero-side" className="absolute inset-0 -z-10 rounded-full bg-accent/20 ring-1 ring-accent/50 ring-inset" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
+            <Icon className={cx('size-4', side === id && 'text-accent')} aria-hidden />{label}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** Live catalogue facts, set as one quiet strip under the hero. */
+function Facts({ categories }) {
+  const totalCourses = categories.data?.reduce((n, c) => n + c.courseCount, 0)
+  return (
+    <div className="relative border-b border-line-soft">
+      <dl className="mx-auto grid max-w-[84rem] grid-cols-2 px-5 sm:px-8 lg:grid-cols-4 lg:px-12">
+        {[
+          [Layers, categories.data?.length ?? 12, 'Learning tracks'],
+          [BookOpen, totalCourses || 'Free', 'Courses'],
+          [Bot, 'AI tutor', 'In every lesson'],
+          [Award, 'Certificates', 'Publicly verifiable'],
+        ].map(([Icon, value, label], i) => (
+          <div key={label} className={cx('flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:gap-4 lg:py-8', i % 2 === 1 && 'border-l border-line-soft pl-5 sm:pl-8', i === 2 && 'lg:border-l lg:pl-8', i > 1 && 'border-t border-line-soft lg:border-t-0')}>
+            <span className="icon-disc size-11 shrink-0"><Icon className="size-5" strokeWidth={1.6} aria-hidden /></span>
+            <div className="flex flex-col-reverse">
+              <dt className="text-sm text-mute">{label}</dt>
+              <dd className="font-display text-xl font-semibold">{value}</dd>
+            </div>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
+/** Every track as one lit row; the offensive one wears crimson. */
+function Tracks({ categories }) {
+  return (
+    <section className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 px-5 py-24 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:px-12 lg:py-32" aria-labelledby="tracks">
+      <div className="self-start lg:sticky lg:top-28">
+        <Reveal>
+          <h2 id="tracks" className="silver text-[2.6rem] sm:text-6xl">Explore learning tracks</h2>
+          <Link to="/courses" className="group mt-5 inline-flex items-center gap-2 text-accent-hi hover:text-paper">View all courses <ArrowRight className="transition-transform group-hover:translate-x-1" size={17} aria-hidden /></Link>
+        </Reveal>
+        <div className="hall-art" aria-hidden />
+      </div>
+      <div>
+        {categories.error && <Button variant="secondary" onClick={categories.reload}>Retry loading tracks</Button>}
+        {!categories.error && !categories.data && <div className="space-y-3">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-20" />)}</div>}
+        <ul>
+          {(categories.data ?? []).map((c, i) => {
+            const Icon = iconFor(c.icon)
+            return (
+              <Reveal as="li" key={c.id} y={18} delay={(i % 4) * 0.05} data-side={sideOf(c.slug)}>
+                <Link to={`/courses?category=${c.slug}`} className="track-row lit group">
+                  <span className="icon-disc size-12 shrink-0"><Icon className="size-5" strokeWidth={1.6} aria-hidden /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-[1.15rem] leading-snug font-medium text-paper">{c.name}</span>
+                    <span className="mt-0.5 block text-[15px] text-mute">{c.description}</span>
+                  </span>
+                  <span className="hidden shrink-0 text-sm text-mute tabular-nums sm:block">{c.courseCount} {c.courseCount === 1 ? 'course' : 'courses'}</span>
+                  <ArrowUpRight size={19} className="shrink-0 text-faint transition-[translate,color] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" aria-hidden />
+                </Link>
+              </Reveal>
+            )
+          })}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+/** One vulnerable snippet and its fix, face to face. The side being read opens, the other steps back. */
+function TwoSides() {
+  const [scenario, setScenario] = useState(0)
+  const { side, pick, hold } = useSides('attack', 5200, () => setScenario((n) => (n + 1) % SCENARIOS.length))
+  const s = SCENARIOS[scenario]
+
+  return (
+    <div {...hold}>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="isolate flex flex-wrap gap-1" role="tablist" aria-label="Topic">
+          {SCENARIOS.map((sc, i) => (
+            <button
+              key={sc.id}
+              role="tab"
+              aria-selected={i === scenario}
+              onClick={() => {
+                pick()
+                setScenario(i)
+              }}
+              className={cx('relative rounded-full px-4 py-2 text-[15px] transition-colors', i === scenario ? 'text-paper' : 'text-mute hover:text-paper')}
             >
-              <pre className="mt-3 min-h-[9.5rem] rounded-xl border border-line-soft bg-deep p-4 font-mono text-[12.5px] leading-[1.6] sm:text-[13px]">
-                {v.code.map((l, i) => <CodeLine key={i} line={l} />)}
-              </pre>
-              <p className={cx('mt-3 flex items-center gap-2 rounded-lg border px-3 py-2 font-mono text-[12.5px]', attack ? 'border-attack/30 bg-attack/[0.08] text-attack-hi' : 'border-defend/30 bg-defend/[0.08] text-defend-hi')}>
-                <span className={cx('size-1.5 shrink-0 rounded-full', attack ? 'bg-attack' : 'bg-defend')} aria-hidden />
-                {v.out}
-              </p>
-            </motion.div>
-          </AnimatePresence>
+              {i === scenario && <motion.span layoutId="topic" className="absolute inset-0 -z-10 rounded-full bg-raised ring-1 ring-line ring-inset" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
+              {sc.name}
+            </button>
+          ))}
         </div>
+        <p className="text-sm text-faint">{s.lesson}</p>
       </div>
 
-      <div className="panel relative mt-3 ml-auto w-[92%] p-4 sm:-mr-6">
-        <p className="flex items-center gap-2 text-sm text-mute"><Bot className="size-4 text-defend-hi" aria-hidden />Lesson tutor</p>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.p key={`${s.id}-${side}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.25, delay: 0.08 }} className="mt-1.5 text-[15px] leading-relaxed text-paper/90">
-            {v.tutor}
-          </motion.p>
-        </AnimatePresence>
+      <div className="duel" data-active={side}>
+        {SIDES.map(({ id, label, icon: Icon }) => {
+          const v = s[id]
+          const open = side === id
+          return (
+            <article key={id} data-side={id} className={cx('duel-side', open && 'is-open')} onClick={() => pick(id)}>
+              <button type="button" aria-pressed={open} className="duel-head">
+                <Icon className="size-6 text-accent" strokeWidth={1.6} aria-hidden />
+                <span className="font-display text-2xl font-medium sm:text-3xl">{label}</span>
+              </button>
+              <div className="duel-body">
+                <div className="duel-inner">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div key={s.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: EASE }}>
+                      <pre className="min-h-[10rem] rounded-xl border border-line-soft bg-deep/80 p-4 font-mono text-[12.5px] leading-[1.6] sm:p-5 sm:text-[13.5px]">
+                        {v.code.map((l, i) => <CodeLine key={i} line={l} />)}
+                      </pre>
+                      <p className="mt-3 flex items-center gap-2.5 rounded-xl bg-accent/10 px-4 py-2.5 font-mono text-[12.5px] text-accent-hi ring-1 ring-accent/25 ring-inset">
+                        <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
+                        {v.out}
+                      </p>
+                      <div className="mt-5 flex gap-3.5">
+                        <span className="icon-disc size-9 shrink-0"><Bot className="size-4" aria-hidden /></span>
+                        <div>
+                          <p className="text-sm text-mute">Lesson tutor</p>
+                          <p className="mt-0.5 text-[15px] leading-relaxed text-paper/90">{v.tutor}</p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </div>
+            </article>
+          )
+        })}
+        <div className="duel-divider" aria-hidden><span><LogoMark className="size-6" /></span></div>
       </div>
     </div>
   )
@@ -218,33 +337,25 @@ const STEPS = [
   { title: 'Earn a certificate', text: 'It carries a code that anyone, including an employer, can check on this site.' },
 ]
 
+/** The four steps light up in turn as the reader scrolls past them. */
 function HowItWorks() {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.55'] })
+  const fill = useSpring(scrollYProgress, { stiffness: 90, damping: 24 })
   return (
-    <section className="relative border-y border-line-soft bg-deep/50" aria-labelledby="how">
-      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-10">
-        <h2 id="how" className="max-w-xl text-[2.25rem] sm:text-5xl">From first lesson to proof of skill</h2>
-        <ol className="relative mt-16 grid gap-12 md:grid-cols-4 md:gap-8">
-          <motion.span
-            className="absolute top-[1.15rem] right-[12%] left-[1.15rem] hidden h-[2px] origin-left bg-[linear-gradient(90deg,var(--color-attack),var(--color-defend))] md:block"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, amount: 0.6 }}
-            transition={{ duration: 1.4, ease: EASE }}
-            aria-hidden
-          />
+    <section className="mx-auto max-w-[84rem] px-5 py-24 sm:px-8 lg:px-12 lg:py-32" aria-labelledby="how">
+      <Reveal><h2 id="how" className="silver max-w-2xl text-[2.6rem] sm:text-6xl">From first lesson to proof of skill</h2></Reveal>
+      <div ref={ref} className="relative mt-16">
+        <span className="absolute top-2 bottom-2 left-6 w-px bg-line-soft md:top-6 md:right-0 md:bottom-auto md:left-0 md:h-px md:w-auto" aria-hidden />
+        <motion.span className="absolute top-2 bottom-2 left-6 w-px origin-top bg-[linear-gradient(var(--accent-deep),var(--accent))] shadow-[0_0_14px_var(--accent)] md:hidden" style={{ scaleY: fill }} aria-hidden />
+        <motion.span className="absolute top-6 right-0 left-0 hidden h-px origin-left bg-[linear-gradient(90deg,var(--accent-deep),var(--accent))] shadow-[0_0_14px_var(--accent)] md:block" style={{ scaleX: fill }} aria-hidden />
+        <ol className="grid gap-12 pl-[4.5rem] md:grid-cols-4 md:gap-8 md:pl-0">
           {STEPS.map((s, i) => (
-            <motion.li
-              key={s.title}
-              className="relative"
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.6 }}
-              transition={{ duration: 0.5, ease: EASE, delay: 0.15 + i * 0.25 }}
-            >
-              <span className="relative flex size-9 items-center justify-center rounded-full border-2 border-line bg-ink font-display font-bold text-paper">{i + 1}</span>
-              <h3 className="mt-5 text-xl">{s.title}</h3>
-              <p className="mt-2 text-[15px] text-mute">{s.text}</p>
-            </motion.li>
+            <Reveal as="li" key={s.title} className="relative" delay={i * 0.12}>
+              <span className="absolute top-0 -left-[4.5rem] flex size-12 items-center justify-center rounded-full bg-ink font-display text-lg font-medium text-accent-hi shadow-[0_0_30px_-8px_var(--accent)] ring-1 ring-accent/45 md:static">{i + 1}</span>
+              <h3 className="text-xl md:mt-7">{s.title}</h3>
+              <p className="mt-2 max-w-xs text-[15px] text-mute">{s.text}</p>
+            </Reveal>
           ))}
         </ol>
       </div>
@@ -252,137 +363,85 @@ function HowItWorks() {
   )
 }
 
+function TopLearners() {
+  const leaders = useApi('/leaderboard', { params: { limit: 5 } })
+  return (
+    <section className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 px-5 pb-28 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:px-12">
+      <Reveal className="self-start">
+        <h2 className="silver text-[2.6rem] sm:text-6xl">Top learners</h2>
+        <Link to="/leaderboard" className="group mt-5 inline-flex items-center gap-2 text-accent-hi hover:text-paper">Full leaderboard <ArrowRight className="transition-transform group-hover:translate-x-1" size={17} aria-hidden /></Link>
+      </Reveal>
+      <div>
+        {leaders.error && <Button variant="secondary" onClick={leaders.reload}>Retry loading leaderboard</Button>}
+        <ol>
+          {(leaders.data ?? []).map((u, i) => (
+            <Reveal as="li" key={u.id} y={14} delay={i * 0.06} className="flex items-center gap-4 border-t border-line-soft py-4 last:border-b sm:gap-5">
+              <span className={cx('w-8 font-display text-2xl font-medium tabular-nums', i === 0 ? 'text-accent' : 'text-faint')}>{u.rank}</span>
+              <Avatar user={u} size="size-11" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{u.fullName}</span>
+                <span className="text-sm text-mute">Level {u.level}, {u.title}</span>
+              </span>
+              {u.streak > 0 && (
+                <span className="hidden items-center gap-1 text-sm text-accent-hi sm:flex" title={`${u.streak}-day streak`}>
+                  <Flame className="size-4" aria-hidden /> {u.streak}
+                </span>
+              )}
+              <span className="text-right font-display text-lg font-medium whitespace-nowrap tabular-nums sm:w-28">{formatNumber(u.xp)} <span className="text-sm font-normal text-mute">XP</span></span>
+            </Reveal>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+function CheckCertificate() {
+  const navigate = useNavigate()
+  const [code, setCode] = useState('')
+  return (
+    <section className="horizon-cta" aria-labelledby="check">
+      <Reveal className="mx-auto flex max-w-2xl flex-col items-center px-5 text-center sm:px-6">
+        <ShieldCheck className="size-9 text-accent" strokeWidth={1.4} aria-hidden />
+        <h2 id="check" className="silver mt-5 text-[2.6rem] sm:text-6xl">Check a certificate</h2>
+        <p className="mt-5 max-w-lg text-lg text-mute">Enter the code printed on a CipherHall certificate to see who earned it and for which course.</p>
+        <form
+          className="mt-9 flex w-full max-w-lg gap-1.5 rounded-full bg-deep/80 p-1.5 ring-1 ring-line transition-shadow focus-within:shadow-[0_0_50px_-12px_var(--accent)] focus-within:ring-accent"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (code.trim()) navigate(`/verify/${encodeURIComponent(code.trim().toUpperCase())}`)
+          }}
+        >
+          <label htmlFor="cert-code" className="sr-only">Certificate code</label>
+          <input id="cert-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="CH-1A2B-3C4D" className="min-w-0 flex-1 rounded-full bg-transparent px-5 font-mono uppercase outline-none placeholder:text-faint" />
+          <Button type="submit">Verify</Button>
+        </form>
+      </Reveal>
+    </section>
+  )
+}
+
 export default function Landing() {
   useDocumentTitle()
-  const { user } = useAuth()
-  const navigate = useNavigate()
   const categories = useApi('/categories')
-  const leaders = useApi('/leaderboard', { params: { limit: 5 } })
-  const [code, setCode] = useState('')
-  const totalCourses = categories.data?.reduce((n, c) => n + c.courseCount, 0)
 
   return (
-    <div>
-      <section className="hero">
-        <div className="hero-grid mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
-          <div className="intro">
-            <div className="eyebrow"><span className="signal-dot" />Cybersecurity training</div>
-            <h1>Think like a hacker.<br/><span>Defend like a pro.</span></h1>
-            <p className="max-w-lg text-lg leading-relaxed text-mute">Learn how attacks work and how to stop them. Practice with guided lessons, get help from an AI tutor, and earn verifiable certificates.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button size="lg" to={user ? '/dashboard' : '/register'}>{user ? 'Dashboard' : 'Start learning free'} <ArrowRight size={18}/></Button>
-              <Button size="lg" variant="secondary" to="/courses" icon={BookOpen}>Browse courses</Button>
-            </div>
-          </div>
-          <Network />
+    <div className="overflow-x-clip">
+      <Hero />
+      <Facts categories={categories} />
+      <Tracks categories={categories} />
+      <section className="relative border-y border-line-soft bg-deep/60 py-24 lg:py-32" aria-labelledby="sides">
+        <div className="mx-auto max-w-[84rem] px-5 sm:px-8 lg:px-12">
+          <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-x-16 gap-y-5">
+            <h2 id="sides" className="silver text-[2.6rem] sm:text-6xl">One problem.<br />Two perspectives.</h2>
+            <p className="max-w-sm text-lg text-mute">Choose a topic, then switch between Attack and Defend to see what changes in the code.</p>
+          </Reveal>
+          <TwoSides />
         </div>
-      </section>
-      <div className="border-y border-line-soft bg-panel/55">
-        <div className="benefits mx-auto grid max-w-7xl grid-cols-2 px-5 sm:px-6 lg:grid-cols-4 lg:px-10">
-          {[
-            [Layers, categories.data?.length ?? 12, 'Learning tracks'],
-            [BookOpen, totalCourses || 'Free', 'Courses'],
-            [Bot, 'AI tutor', 'In every lesson'],
-            [Award, 'Certificates', 'Publicly verifiable'],
-          ].map(([Icon,value,label]) => (
-            <div key={label}><Icon aria-hidden/><div><strong>{value}</strong><p>{label}</p></div></div>
-          ))}
-        </div>
-      </div>
-
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-10" aria-labelledby="tracks">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">// Course catalog</p>
-            <h2 id="tracks" className="mt-3 text-4xl sm:text-5xl">Explore learning tracks</h2>
-          </div>
-          <Link to="/courses" className="flex items-center gap-2 text-defend-hi hover:text-paper">View all courses <ArrowRight size={17}/></Link>
-        </div>
-        {categories.error && <Button variant="secondary" onClick={categories.reload}>Retry loading tracks</Button>}
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {(categories.data ?? (categories.error ? [] : Array.from({length: 6}, (_,id) => ({id})))).map((c) => {
-            const Icon = iconFor(c.icon)
-            return (
-              <li key={c.id} className="min-w-0">
-                {c.slug ? (
-                  <Link to={`/courses?category=${c.slug}`} className="track panel-flat group block h-full p-6">
-                    <div className="flex items-center justify-between">
-                      <Icon size={26} aria-hidden/>
-                      <span className="flex items-center gap-3 font-mono text-xs text-mute">{c.courseCount} {c.courseCount === 1 ? 'course' : 'courses'} <ArrowUpRight size={17}/></span>
-                    </div>
-                    <h3 className="mt-6 text-xl">{c.name}</h3>
-                    <p className="mt-2 text-[15px] text-mute">{c.description}</p>
-                  </Link>
-                ) : <div className="panel-flat h-44 animate-pulse" />}
-              </li>
-            )
-          })}
-        </ul>
-      </section>
-
-      <section className="mx-auto grid max-w-7xl items-center gap-10 overflow-hidden px-5 pt-6 pb-20 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-10">
-        <div>
-          <p className="eyebrow">// Lesson preview</p>
-          <h2 className="mt-4 text-4xl sm:text-5xl">One problem.<br/>Two perspectives.</h2>
-          <p className="mt-5 max-w-sm text-lg text-mute">Choose a topic, then switch between Attack and Defend to see what changes in the code.</p>
-        </div>
-        <div className="min-w-0"><AttackDefend /></div>
       </section>
       <HowItWorks />
-
-      <section className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:px-10">
-        <div>
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="text-3xl sm:text-4xl">Top learners</h2>
-            <Link to="/leaderboard" className="shrink-0 text-[15px] text-defend-hi hover:text-paper">Full leaderboard</Link>
-          </div>
-          {leaders.error && <Button variant="secondary" className="mt-5" onClick={leaders.reload}>Retry loading leaderboard</Button>}
-          <ol className="mt-7 space-y-2">
-            {(leaders.data ?? []).map((u, i) => (
-              <motion.li
-                key={u.id}
-                initial={{ opacity: 0, x: -10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.06, duration: 0.4, ease: EASE }}
-                className="panel-flat flex items-center gap-4 px-4 py-3"
-              >
-                <span className={cx('w-6 text-center font-display text-lg font-bold', i === 0 ? 'text-[#ffc65c]' : 'text-faint')}>{u.rank}</span>
-                <Avatar user={u} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{u.fullName}</span>
-                  <span className="text-sm text-mute">Level {u.level}, {u.title}</span>
-                </span>
-                {u.streak > 0 && (
-                  <span className="hidden items-center gap-1 text-sm text-attack-hi sm:flex" title={`${u.streak}-day streak`}>
-                    <Flame className="size-4" aria-hidden /> {u.streak}
-                  </span>
-                )}
-                <span className="w-24 text-right font-display text-lg font-semibold tabular-nums">{formatNumber(u.xp)} <span className="text-sm font-normal text-mute">XP</span></span>
-              </motion.li>
-            ))}
-          </ol>
-        </div>
-        <div className="panel self-start overflow-hidden">
-          <div className="team-rule" aria-hidden />
-          <div className="p-7">
-            <ShieldCheck className="size-8 text-defend-hi" aria-hidden />
-            <h2 className="mt-4 text-2xl">Check a certificate</h2>
-            <p className="mt-2 text-mute">Enter the code printed on a CipherHall certificate to see who earned it and for which course.</p>
-            <form
-              className="mt-6 flex gap-2"
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (code.trim()) navigate(`/verify/${encodeURIComponent(code.trim().toUpperCase())}`)
-              }}
-            >
-              <label htmlFor="cert-code" className="sr-only">Certificate code</label>
-              <input id="cert-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="CH-1A2B-3C4D" className="field min-w-0 font-mono uppercase" />
-              <Button type="submit">Verify</Button>
-            </form>
-          </div>
-        </div>
-      </section>
+      <TopLearners />
+      <CheckCertificate />
     </div>
   )
 }

@@ -30,7 +30,7 @@ function ScoreDial({ score, passed, passingScore }) {
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-faint)" strokeWidth={stroke} strokeDasharray={`2 ${c}`} strokeDashoffset={-c * (passingScore / 100) + 1} />
         <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={tone} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} style={{ strokeDashoffset: offset }} />
       </svg>
-      <motion.span className="absolute inset-0 flex items-center justify-center font-display text-4xl font-bold tabular-nums" style={{ color: tone }}>{text}</motion.span>
+      <motion.span className="absolute inset-0 flex items-center justify-center font-display text-4xl font-semibold tabular-nums" style={{ color: tone }}>{text}</motion.span>
     </div>
   )
 }
@@ -52,7 +52,7 @@ function Track({ questions, index, answers, byQuestion, onJump }) {
             className={cx(
               'relative h-2 rounded-full transition-all duration-300',
               i === index ? 'w-8' : 'w-4 hover:w-5',
-              state === 'right' ? 'bg-defend' : state === 'wrong' ? 'bg-attack' : state === 'answered' ? 'bg-defend/70' : 'bg-line',
+              state === 'right' ? 'bg-defend' : state === 'wrong' ? 'bg-attack' : state === 'answered' ? 'bg-ice' : 'bg-line',
               i === index && 'ring-2 ring-paper/30 ring-offset-2 ring-offset-panel',
             )}
           />
@@ -158,7 +158,7 @@ export function QuizPanel({ lesson, onRewarded }) {
       <div className="p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 id="quiz-title" className="flex items-center gap-2.5 text-2xl"><ListChecks className="size-6 text-defend-hi" aria-hidden />Check your understanding</h2>
+            <h2 id="quiz-title" className="flex items-center gap-2.5 text-2xl"><ListChecks className="size-6 text-accent" aria-hidden />Check your understanding</h2>
             <p className="mt-1.5 text-[15px] text-mute">
               {summary.questionCount} {summary.questionCount === 1 ? 'question' : 'questions'}. You need {summary.passingScore}% to pass.
               {summary.bestScore != null && ` Your best score so far is ${summary.bestScore}%.`}
@@ -185,7 +185,7 @@ export function QuizPanel({ lesson, onRewarded }) {
               <div className={cx('mt-6 flex flex-wrap items-center gap-6 rounded-[var(--radius-panel)] border p-5 sm:p-6', result.passed ? 'border-defend/35 bg-defend/[0.07]' : 'border-attack/35 bg-attack/[0.07]')} role="status">
                 <ScoreDial score={result.score} passed={result.passed} passingScore={result.passingScore} />
                 <div className="min-w-[14rem] flex-1">
-                  <p className="font-display text-2xl font-bold">{result.passed ? 'Passed. Nicely defended.' : `Not yet. You need ${result.passingScore}%.`}</p>
+                  <p className="font-display text-2xl font-semibold">{result.passed ? 'Passed. Nicely defended.' : `Not yet. You need ${result.passingScore}%.`}</p>
                   <p className="mt-1 text-[15px] text-mute">
                     {result.correctCount} of {result.total} correct.
                     {result.xpGained > 0 ? ` You earned ${result.xpGained} XP.` : result.passed ? ' XP is awarded on your first pass only.' : ' Step through the answers below, then try again.'}
@@ -236,13 +236,13 @@ export function QuizPanel({ lesson, onRewarded }) {
                           transition={{ delay: 0.05 + i * 0.04, duration: isWrongChoice ? 0.45 : 0.25 }}
                           className={cx(
                             'group flex w-full items-start gap-3.5 rounded-[var(--radius-control)] border px-4 py-3.5 text-left text-[15px] transition-[border-color,background-color,box-shadow] duration-200',
-                            !result && 'hover:border-faint hover:bg-raised/40',
+                            !result && 'hover:border-ice/60 hover:bg-raised/40',
                             isCorrect
                               ? 'border-defend bg-defend/12 shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-defend)_18%,transparent)]'
                               : isWrongChoice
                                 ? 'border-attack bg-attack/12'
                                 : chosen
-                                  ? 'border-defend bg-defend/10 shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-defend)_18%,transparent)]'
+                                  ? 'border-ice bg-ice/10 shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-ice)_16%,transparent)]'
                                   : 'border-line',
                             result && !isCorrect && !isWrongChoice && 'opacity-55',
                           )}
@@ -250,7 +250,7 @@ export function QuizPanel({ lesson, onRewarded }) {
                           <span
                             className={cx(
                               'flex size-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-medium transition-colors',
-                              isCorrect ? 'border-defend bg-defend text-deep' : isWrongChoice ? 'border-attack bg-attack text-deep' : chosen ? 'border-defend bg-defend text-deep' : 'border-line text-mute group-hover:border-faint',
+                              isCorrect ? 'border-defend bg-defend text-deep' : isWrongChoice ? 'border-attack bg-attack text-deep' : chosen ? 'border-ice bg-ice text-deep' : 'border-line text-mute group-hover:border-faint',
                             )}
                             aria-hidden
                           >

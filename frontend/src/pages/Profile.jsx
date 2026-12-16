@@ -85,62 +85,67 @@ export default function Profile() {
   const pw = password.formState.errors
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <PageHeader title="Profile" />
 
-      <section className="panel p-6" aria-labelledby="account">
-        <h2 id="account" className="sr-only">Account</h2>
-        <div className="flex flex-wrap items-center gap-5">
-          <div className="relative">
-            <Avatar user={user} size="size-20" />
-            <button
-              onClick={() => fileRef.current.click()}
-              disabled={uploading}
-              className="absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full border border-line bg-raised text-paper hover:border-defend"
-              aria-label="Change profile photo"
-            >
-              <Camera className="size-4" />
-            </button>
-            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
-          </div>
-          <div>
-            <p className="text-xl font-medium">{user.fullName}</p>
-            <p className="text-mute">{user.email}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-mute">
-              <Badge tone="ice">{roleLabel[user.role]}</Badge>
-              <span>Member since {formatDate(user.createdAt)}</span>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
+        <section className="panel self-start overflow-hidden p-7 lg:sticky lg:top-24" aria-labelledby="account">
+          <div className="team-rule absolute inset-x-0 top-0" aria-hidden />
+          <h2 id="account" className="sr-only">Account</h2>
+          <div className="flex flex-wrap items-center gap-5 lg:flex-col lg:items-start">
+            <div className="relative">
+              <Avatar user={user} size="size-24" />
+              <button
+                onClick={() => fileRef.current.click()}
+                disabled={uploading}
+                className="absolute right-0 -bottom-1 flex size-9 items-center justify-center rounded-full border border-line bg-raised text-paper transition-[border-color,box-shadow] hover:border-accent hover:shadow-[0_0_20px_-4px_var(--accent)]"
+                aria-label="Change profile photo"
+              >
+                <Camera className="size-4" />
+              </button>
+              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
+            </div>
+            <div className="min-w-0">
+              <p className="font-display text-2xl font-medium">{user.fullName}</p>
+              <p className="break-words text-mute">{user.email}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-mute">
+                <Badge tone="ice">{roleLabel[user.role]}</Badge>
+                <span>Member since {formatDate(user.createdAt)}</span>
+              </div>
             </div>
           </div>
-        </div>
-        <p className="mt-4 text-sm text-faint">Photos: PNG, JPEG or WebP, up to 2 MB.{uploading && ' Uploading…'}</p>
-      </section>
+          <p className="mt-4 text-sm text-faint">Photos: PNG, JPEG or WebP, up to 2 MB.{uploading && ' Uploading…'}</p>
+        </section>
 
-      <form onSubmit={profile.handleSubmit(saveProfile)} className="panel mt-6 space-y-5 p-6" noValidate>
-        <h2 className="text-xl">Public profile</h2>
-        <Field label="Full name" htmlFor="fullName" error={pe.fullName?.message}>
-          <input id="fullName" className="field" {...profile.register('fullName')} />
-        </Field>
-        <Field label="Bio" htmlFor="bio" error={pe.bio?.message} hint="A sentence or two about you and what you are learning.">
-          <textarea id="bio" rows={3} className="field" {...profile.register('bio')} />
-        </Field>
-        <Button type="submit" loading={profile.formState.isSubmitting} disabled={!profile.formState.isDirty}>Save profile</Button>
-      </form>
+        <div className="space-y-6">
+          <form onSubmit={profile.handleSubmit(saveProfile)} className="panel space-y-5 p-6 sm:p-8" noValidate>
+            <h2 className="text-2xl">Public profile</h2>
+            <Field label="Full name" htmlFor="fullName" error={pe.fullName?.message}>
+              <input id="fullName" className="field" {...profile.register('fullName')} />
+            </Field>
+            <Field label="Bio" htmlFor="bio" error={pe.bio?.message} hint="A sentence or two about you and what you are learning.">
+              <textarea id="bio" rows={3} className="field" {...profile.register('bio')} />
+            </Field>
+            <Button type="submit" loading={profile.formState.isSubmitting} disabled={!profile.formState.isDirty}>Save profile</Button>
+          </form>
 
-      <form onSubmit={password.handleSubmit(changePassword)} className="panel mt-6 space-y-5 p-6" noValidate>
-        <h2 className="text-xl">Change password</h2>
-        <Field label="Current password" htmlFor="currentPassword" error={pw.currentPassword?.message}>
-          <input id="currentPassword" type="password" autoComplete="current-password" className="field" {...password.register('currentPassword')} />
-        </Field>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="New password" htmlFor="newPassword" error={pw.newPassword?.message}>
-            <input id="newPassword" type="password" autoComplete="new-password" className="field" {...password.register('newPassword')} />
-          </Field>
-          <Field label="Repeat new password" htmlFor="confirm" error={pw.confirm?.message}>
-            <input id="confirm" type="password" autoComplete="new-password" className="field" {...password.register('confirm')} />
-          </Field>
+          <form onSubmit={password.handleSubmit(changePassword)} className="panel space-y-5 p-6 sm:p-8" noValidate>
+            <h2 className="text-2xl">Change password</h2>
+            <Field label="Current password" htmlFor="currentPassword" error={pw.currentPassword?.message}>
+              <input id="currentPassword" type="password" autoComplete="current-password" className="field" {...password.register('currentPassword')} />
+            </Field>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field label="New password" htmlFor="newPassword" error={pw.newPassword?.message}>
+                <input id="newPassword" type="password" autoComplete="new-password" className="field" {...password.register('newPassword')} />
+              </Field>
+              <Field label="Repeat new password" htmlFor="confirm" error={pw.confirm?.message}>
+                <input id="confirm" type="password" autoComplete="new-password" className="field" {...password.register('confirm')} />
+              </Field>
+            </div>
+            <Button type="submit" loading={password.formState.isSubmitting}>Change password</Button>
+          </form>
         </div>
-        <Button type="submit" loading={password.formState.isSubmitting}>Change password</Button>
-      </form>
+      </div>
     </div>
   )
 }

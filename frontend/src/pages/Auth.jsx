@@ -1,4 +1,3 @@
-import Network from "../components/Network"
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff, GraduationCap, PenSquare } from 'lucide-react'
 import { useState } from 'react'
@@ -6,7 +5,6 @@ import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
-import { LogoMark } from '../components/brand'
 import { landingPath } from '../components/guards'
 import { Button, Field, cx } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
@@ -44,7 +42,7 @@ function PasswordInput({ registration, id, autoComplete, invalid }) {
   return (
     <div className="relative">
       <input id={id} type={show ? 'text' : 'password'} autoComplete={autoComplete} aria-invalid={invalid} className="field pr-11" {...registration} />
-      <button type="button" onClick={() => setShow((s) => !s)} className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1.5 text-faint hover:text-paper" aria-label={show ? 'Hide password' : 'Show password'}>
+      <button type="button" onClick={() => setShow((s) => !s)} className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1.5 text-faint hover:text-paper" aria-label={show ? 'Hide password' : 'Show password'}>
         {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
     </div>
@@ -56,33 +54,38 @@ const SIDES = [
   { tone: 'defend', title: 'Learn the fix that stops it', text: 'Then the defense, with code you can copy, a quiz graded on the server, and a tutor for questions.' },
 ]
 
-/** Form card on the left; on wide screens, the two-sides promise of the platform on the right. */
+/**
+ * The form on the left; on wide screens the platform's two-sides promise on the right, where
+ * pointing at either side lights the shield in its colour.
+ */
 function AuthFrame({ title, subtitle, children, footer }) {
+  const [side, setSide] = useState('defend')
   return (
-    <div className="mx-auto grid grid-cols-[minmax(0,1fr)] max-w-5xl items-center gap-14 py-6 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:py-14">
-      <div className="panel overflow-hidden">
+    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] lg:py-4">
+      <div className="panel mx-auto w-full max-w-[30rem] overflow-hidden">
         <div className="team-rule" aria-hidden />
-        <div className="p-7 sm:p-9">
-          <LogoMark className="size-10" />
-          <h1 className="mt-6 text-[2rem]">{title}</h1>
+        <div className="p-6 sm:p-9">
+          <h1 className="silver text-[2.2rem] sm:text-[2.5rem]">{title}</h1>
           <p className="mt-2 text-mute">{subtitle}</p>
           <div className="mt-8">{children}</div>
           <p className="mt-8 text-center text-[15px] text-mute">{footer}</p>
         </div>
       </div>
-      <div className="hidden lg:block" aria-hidden>
-        <div className="mx-auto mb-5 max-w-xs"><Network /></div><p className="font-display text-[2.6rem] leading-[1.02] font-bold tracking-tight">Two sides to every lesson.</p>
-        <ul className="mt-9 space-y-4">
-          {SIDES.map((s) => (
-            <li key={s.tone} className="flex gap-4">
-              <span className={cx('mt-1 h-auto w-1 shrink-0 rounded-full', s.tone === 'attack' ? 'bg-attack' : 'bg-defend')} />
-              <span>
-                <span className={cx('block font-display text-lg font-semibold', s.tone === 'attack' ? 'text-attack-hi' : 'text-defend-hi')}>{s.title}</span>
-                <span className="mt-1 block max-w-sm text-mute">{s.text}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+      <div className="relative hidden lg:block" aria-hidden>
+        <div className="auth-core">
+          {['defend', 'attack'].map((s) => <img key={s} src={`/art/core-${s}.webp`} alt="" className={s === side ? 'opacity-100' : 'opacity-0'} width="1000" height="1000" />)}
+        </div>
+        <div className="relative pt-[19rem] xl:pt-[22rem]">
+          <p className="silver font-display text-[2.6rem] leading-[1.04] font-medium tracking-[-0.03em] xl:text-5xl">Two sides to every lesson.</p>
+          <ul className="mt-8 grid grid-cols-2 gap-6">
+            {SIDES.map((s) => (
+              <li key={s.tone} data-side={s.tone} onMouseEnter={() => setSide(s.tone)} className="border-t border-accent/60 pt-4">
+                <span className="block font-display text-lg font-medium text-accent-hi">{s.title}</span>
+                <span className="mt-1.5 block text-[15px] text-mute">{s.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   )
@@ -111,7 +114,7 @@ export function Login() {
     <AuthFrame
       title="Sign in"
       subtitle="Pick up where you left off."
-      footer={<>New to CipherHall? <Link to="/register" className="text-defend-hi hover:text-paper">Create an account</Link></>}
+      footer={<>New to CipherHall? <Link to="/register" className="text-accent-hi hover:text-paper">Create an account</Link></>}
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
         <Field label="Email" htmlFor="email" error={errors.email?.message}>
@@ -122,7 +125,7 @@ export function Login() {
         </Field>
         <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>Sign in</Button>
       </form>
-      <div className="panel mt-8 p-4">
+      <div className="mt-8 border-t border-line-soft pt-5">
         <p className="text-sm text-mute">Demo accounts for the project review. Choose one to fill in the form.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {DEMO.map((d) => (
@@ -174,7 +177,7 @@ export function Register() {
     <AuthFrame
       title="Create your account"
       subtitle="Free, and your progress is saved from the first lesson."
-      footer={<>Already have an account? <Link to="/login" className="text-defend-hi hover:text-paper">Sign in</Link></>}
+      footer={<>Already have an account? <Link to="/login" className="text-accent-hi hover:text-paper">Sign in</Link></>}
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
         <fieldset>
@@ -187,11 +190,11 @@ export function Register() {
                 onClick={() => setValue('role', value)}
                 aria-pressed={role === value}
                 className={cx(
-                  'flex items-center gap-2.5 rounded-[var(--radius-control)] border px-3 py-3 text-left text-[15px] transition-colors',
-                  role === value ? 'border-defend bg-defend/10 text-paper' : 'border-line text-mute hover:border-mute',
+                  'flex items-center gap-2.5 rounded-[var(--radius-control)] border px-3 py-3 text-left text-[15px] transition-[color,background-color,border-color,box-shadow] duration-300',
+                  role === value ? 'border-accent bg-accent/10 text-paper shadow-[0_0_28px_-12px_var(--accent)]' : 'border-line text-mute hover:border-mute',
                 )}
               >
-                <Icon className={cx('size-5', role === value ? 'text-defend-hi' : 'text-faint')} aria-hidden />
+                <Icon className={cx('size-5', role === value ? 'text-accent-hi' : 'text-faint')} aria-hidden />
                 {label}
               </button>
             ))}

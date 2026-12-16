@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import {
   Award,
   Bell,
@@ -58,12 +58,12 @@ function Popover({ open, className, children }) {
     <AnimatePresence>
       {open && (
         <motion.div
-          initial={{ opacity: 0, y: -6, scale: 0.97 }}
+          initial={{ opacity: 0, y: -10, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -4, scale: 0.98 }}
-          transition={{ duration: 0.18, ease: EASE }}
+          transition={{ duration: 0.24, ease: EASE }}
           style={{ transformOrigin: 'top right' }}
-          className={cx('panel absolute right-0 z-40 mt-2 overflow-hidden', className)}
+          className={cx('panel absolute right-0 z-40 mt-3 overflow-hidden shadow-[0_30px_80px_-20px_#000]', className)}
         >
           {children}
         </motion.div>
@@ -105,7 +105,7 @@ function NotificationBell() {
           setOpen((o) => !o)
           load()
         }}
-        className={cx('relative flex size-10 items-center justify-center rounded-xl text-mute transition-colors hover:bg-raised hover:text-paper', open && 'bg-raised text-paper')}
+        className={cx('relative flex size-11 items-center justify-center rounded-full text-mute transition-colors hover:bg-raised/70 hover:text-paper', open && 'bg-raised text-accent-hi')}
         aria-label={`Notifications, ${data.unread} unread`}
         aria-expanded={open}
       >
@@ -116,7 +116,7 @@ function NotificationBell() {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="absolute top-1.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-attack px-1 text-[10px] font-bold text-deep ring-2 ring-ink"
+              className="absolute top-1.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-deep ring-2 ring-ink"
             >
               {data.unread > 9 ? '9+' : data.unread}
             </motion.span>
@@ -127,7 +127,7 @@ function NotificationBell() {
         <div className="flex items-center justify-between border-b border-line-soft px-4 py-3">
           <h2 className="text-base">Notifications</h2>
           {data.unread > 0 && (
-            <button onClick={readAll} className="flex items-center gap-1 text-sm text-defend-hi hover:text-paper">
+            <button onClick={readAll} className="flex items-center gap-1 text-sm text-accent-hi hover:text-paper">
               <CheckCheck className="size-4" /> Mark all as read
             </button>
           )}
@@ -137,7 +137,7 @@ function NotificationBell() {
           {data.items.map((n) => (
             <li key={n.id}>
               <button onClick={() => openItem(n)} className="flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-raised/70">
-                <span className={cx('mt-2 size-2 shrink-0 rounded-full', n.isRead ? 'bg-transparent' : 'bg-defend')} aria-hidden />
+                <span className={cx('mt-2 size-2 shrink-0 rounded-full', n.isRead ? 'bg-transparent' : 'bg-accent shadow-[0_0_10px_var(--accent)]')} aria-hidden />
                 <span className="min-w-0">
                   <span className={cx('block text-sm', n.isRead ? 'text-mute' : 'font-medium text-paper')}>{n.title}</span>
                   <span className="mt-0.5 block text-sm text-mute">{n.message}</span>
@@ -184,16 +184,16 @@ function AccountMenu() {
 
 function XpChip({ user }) {
   return (
-    <Link to="/dashboard" className="hidden items-center gap-3 rounded-xl border border-line-soft bg-panel/60 py-1 pr-3.5 pl-1 transition-colors hover:border-line sm:flex" title={`${user.xp} XP`}>
-      <span className="flex size-8 items-center justify-center rounded-lg bg-[linear-gradient(135deg,var(--color-attack),var(--color-defend))] font-display text-sm font-bold text-deep">{user.level}</span>
+    <Link to="/dashboard" className="hidden items-center gap-3 rounded-full bg-panel/70 py-1 pr-4 pl-1 ring-1 ring-line-soft transition-shadow ring-inset hover:ring-accent/50 sm:flex" title={`${user.xp} XP`}>
+      <span className="icon-disc size-9 font-display text-sm font-semibold text-paper!">{user.level}</span>
       <span className="flex flex-col">
         <span className="text-xs leading-tight font-medium text-paper">{user.rank}</span>
-        <span className="mt-1 h-1 w-20 overflow-hidden rounded-full bg-deep">
-          <motion.span className="block h-full rounded-full bg-defend" initial={false} animate={{ width: `${Math.round(user.progress * 100)}%` }} transition={{ duration: 0.8, ease: EASE }} />
+        <span className="mt-1 h-[3px] w-20 overflow-hidden rounded-full bg-line-soft">
+          <motion.span className="block h-full rounded-full bg-accent" initial={false} animate={{ width: `${Math.round(user.progress * 100)}%` }} transition={{ duration: 0.8, ease: EASE }} />
         </span>
       </span>
       {user.currentStreak > 0 && (
-        <span className="flex items-center gap-1 text-sm font-medium text-attack-hi" title={`${user.currentStreak}-day streak`}>
+        <span className="flex items-center gap-1 text-sm font-medium text-accent-hi" title={`${user.currentStreak}-day streak`}>
           <Flame className="size-4" aria-hidden />
           {user.currentStreak}
         </span>
@@ -208,10 +208,10 @@ function SearchTrigger({ className }) {
   return (
     <button
       onClick={openPalette}
-      className={cx('flex h-10 w-full max-w-sm items-center gap-2.5 rounded-xl border border-line-soft bg-deep/60 px-3 text-left text-[15px] text-faint transition-colors hover:border-line hover:text-mute', className)}
+      className={cx('group flex h-11 w-full max-w-md items-center gap-3 rounded-full bg-deep/60 px-4 text-left text-[15px] text-faint ring-1 ring-line-soft transition-[color,box-shadow] ring-inset hover:text-mute hover:ring-accent/45', className)}
       aria-label="Search courses (Ctrl+K)"
     >
-      <Search className="size-4" aria-hidden />
+      <Search className="size-4 transition-colors group-hover:text-accent" aria-hidden />
       <span className="flex-1">Search courses</span>
       <span className="kbd">{isMac ? '⌘' : 'Ctrl'}</span>
       <span className="kbd">K</span>
@@ -223,7 +223,7 @@ function SideNav({ onNavigate, id }) {
   const { user } = useAuth()
   const { pathname } = useLocation()
   return (
-    <nav aria-label="Main" className="flex flex-col gap-0.5 p-3">
+    <nav aria-label="Main" className="flex flex-col gap-1 p-4">
       {NAV.filter((n) => !n.roles || n.roles.includes(user.role)).map(({ to, label, icon: Icon }) => {
         const active = pathname === to || pathname.startsWith(`${to}/`)
         return (
@@ -231,14 +231,14 @@ function SideNav({ onNavigate, id }) {
             key={to}
             to={to}
             onClick={onNavigate}
-            className={cx('relative flex items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-[15px] transition-colors', active ? 'text-paper' : 'text-mute hover:text-paper')}
+            className={cx('group relative flex items-center gap-3 rounded-[var(--radius-control)] px-3.5 py-3 text-[15px] transition-colors', active ? 'font-medium text-paper' : 'text-mute hover:text-paper')}
           >
             {active && (
-              <motion.span layoutId={`nav-active-${id}`} className="absolute inset-0 rounded-[var(--radius-control)] border border-line-soft bg-raised" transition={{ type: 'spring', stiffness: 500, damping: 40 }}>
-                <span className="absolute top-2.5 bottom-2.5 -left-3 w-[3px] rounded-r bg-defend" />
+              <motion.span layoutId={`nav-active-${id}`} className="absolute inset-0 rounded-[var(--radius-control)] bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_20%,transparent),color-mix(in_oklab,var(--accent)_3%,transparent))]" transition={{ type: 'spring', stiffness: 420, damping: 36 }}>
+                <span className="absolute inset-y-2.5 left-0 w-[2px] rounded-full bg-accent shadow-[0_0_14px_1px_var(--accent)]" />
               </motion.span>
             )}
-            <Icon className={cx('relative size-[18px]', active && 'text-defend-hi')} aria-hidden />
+            <Icon className={cx('relative size-[18px] transition-[color,transform] duration-300 group-hover:translate-x-0.5', active ? 'text-accent' : 'group-hover:text-accent-hi')} aria-hidden />
             <span className="relative">{label}</span>
           </NavLink>
         )
@@ -248,22 +248,51 @@ function SideNav({ onNavigate, id }) {
 }
 
 function Footer() {
+  const link = 'transition-colors hover:text-accent-hi'
   return (
-    <footer className="no-print border-t border-line-soft">
-      <div className="team-rule opacity-60" aria-hidden />
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-9 text-sm text-mute sm:px-6 lg:px-10">
-        <div className="flex items-center gap-3">
+    <footer className="no-print relative mt-10">
+      <div className="team-rule" aria-hidden />
+      <div className="mx-auto flex max-w-[84rem] flex-col gap-8 px-5 py-12 text-[15px] text-mute sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-12">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Logo />
           <span className="text-faint">Learn both sides of security.</span>
         </div>
-        <nav className="flex flex-wrap gap-5" aria-label="Footer">
-          <Link to="/courses" className="hover:text-paper">Courses</Link>
-          <Link to="/leaderboard" className="hover:text-paper">Leaderboard</Link>
-          <Link to="/verify" className="hover:text-paper">Verify a certificate</Link>
-          <a href={`${API_URL}/docs`} className="hover:text-paper" target="_blank" rel="noreferrer">API documentation</a>
+        <nav className="flex flex-wrap gap-x-8 gap-y-3" aria-label="Footer">
+          <Link to="/courses" className={link}>Courses</Link>
+          <Link to="/leaderboard" className={link}>Leaderboard</Link>
+          <Link to="/verify" className={link}>Verify a certificate</Link>
+          <a href={`${API_URL}/docs`} className={link} target="_blank" rel="noreferrer">API documentation</a>
         </nav>
       </div>
     </footer>
+  )
+}
+
+const GUEST_NAV = [
+  { to: '/courses', label: 'Courses' },
+  { to: '/leaderboard', label: 'Leaderboard' },
+  { to: '/verify', label: 'Verify a certificate' },
+]
+
+/** Signed-out navigation: a floating capsule whose light slides to the current page. */
+function GuestNav() {
+  const { pathname } = useLocation()
+  return (
+    <nav className="hidden items-center rounded-full bg-panel/55 p-1 ring-1 ring-line-soft ring-inset lg:flex" aria-label="Main">
+      {GUEST_NAV.map(({ to, label }) => {
+        const active = pathname === to || pathname.startsWith(`${to}/`)
+        return (
+          <NavLink key={to} to={to} className={cx('relative rounded-full px-5 py-2 text-[15px] transition-colors', active ? 'text-paper' : 'text-mute hover:text-paper')}>
+            {active && (
+              <motion.span layoutId="guest-nav" className="absolute inset-0 rounded-full bg-accent/12 ring-1 ring-accent/50 ring-inset" transition={{ type: 'spring', stiffness: 420, damping: 36 }}>
+                <span className="absolute inset-x-5 -bottom-px h-px bg-[linear-gradient(90deg,transparent,var(--accent),transparent)] shadow-[0_0_12px_1px_var(--accent)]" />
+              </motion.span>
+            )}
+            <span className="relative">{label}</span>
+          </NavLink>
+        )
+      })}
+    </nav>
   )
 }
 
@@ -281,6 +310,9 @@ export function Layout() {
   const outlet = useOutlet()
   const [shown, setShown] = useState(location.pathname)
   const [drawer, setDrawer] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const { scrollY } = useScroll()
+  useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 24))
 
   // Same page key (e.g. one lesson to the next, or a query change): no exit animation, so update the frame now.
   useEffect(() => {
@@ -295,48 +327,70 @@ export function Layout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only z-50 rounded bg-defend px-3 py-2 text-deep focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+      <div className="ambient" aria-hidden />
+      <a href="#main" className="sr-only z-50 rounded bg-accent px-3 py-2 text-deep focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>
-      <header className="no-print sticky top-0 z-30 border-b border-line-soft bg-ink/75 backdrop-blur-xl backdrop-saturate-150">
-        <div className={cx("flex h-16 items-center gap-2 px-4 sm:gap-4 sm:px-6", !user && "mx-auto max-w-7xl lg:px-10")}>
+      <header
+        className={cx(
+          'no-print sticky top-0 z-30 border-b transition-[background-color,border-color,backdrop-filter] duration-500',
+          scrolled || drawer || immersive ? 'border-line-soft bg-ink/80 backdrop-blur-xl' : 'border-transparent bg-transparent',
+        )}
+      >
+        <div className={cx('flex h-16 items-center gap-2 px-3 min-[360px]:px-4 sm:gap-4 sm:px-6', !user && 'mx-auto max-w-[84rem] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-12')}>
           {user && !immersive && (
-            <button onClick={() => setDrawer(true)} className="rounded-lg p-1.5 text-mute hover:text-paper lg:hidden" aria-label="Open menu">
+            <button onClick={() => setDrawer(true)} className="-ml-1.5 flex size-11 items-center justify-center rounded-full text-mute hover:text-paper lg:hidden" aria-label="Open menu">
               <Menu className="size-5" />
             </button>
           )}
           <Logo to={user ? '/dashboard' : '/'} />
-          <div className="flex flex-1 justify-center">{user && <SearchTrigger className="hidden md:flex" />}</div>
           {user ? (
-            <div className="flex items-center gap-1.5 sm:gap-2.5">
-              {user.role === 'STUDENT' && <XpChip user={user} />}
-              <NotificationBell />
-              <AccountMenu />
-            </div>
+            <>
+              <div className="flex flex-1 justify-center"><SearchTrigger className="hidden md:flex" /></div>
+              <div className="flex items-center gap-1.5 sm:gap-2.5">
+                {user.role === 'STUDENT' && <XpChip user={user} />}
+                <NotificationBell />
+                <AccountMenu />
+              </div>
+            </>
           ) : (
-            <nav className="flex items-center gap-1 sm:gap-2" aria-label="Main">
-              <NavLink to="/courses" className="hidden rounded-lg px-3 py-2 text-[15px] text-mute transition-colors hover:text-paper lg:block">Courses</NavLink>
-              <NavLink to="/leaderboard" className="hidden rounded-lg px-3 py-2 text-[15px] text-mute transition-colors hover:text-paper lg:block">Leaderboard</NavLink>
-              <NavLink to="/verify" className="hidden rounded-lg px-3 py-2 text-[15px] text-mute transition-colors hover:text-paper lg:block">Verify a certificate</NavLink>
-              <Button variant="ghost" to="/login">Sign in</Button>
-              <span className="hidden sm:block"><Button to="/register">Create account</Button></span>
-              <button aria-label="Toggle navigation" aria-expanded={drawer} onClick={() => setDrawer(!drawer)} className="rounded-lg p-2 text-paper lg:hidden">{drawer ? <X size={21}/> : <Menu size={21}/>}</button>
-            </nav>
+            <>
+              <GuestNav />
+              <div className="ml-auto flex items-center gap-0.5 sm:gap-2">
+                <Button variant="ghost" to="/login" className="px-3 sm:px-5">Sign in</Button>
+                <Button variant="secondary" to="/register" className="hidden sm:inline-flex">Create account</Button>
+                <button aria-label="Toggle navigation" aria-expanded={drawer} onClick={() => setDrawer(!drawer)} className="flex size-11 items-center justify-center rounded-full text-paper hover:bg-raised/60 lg:hidden">
+                  {drawer ? <X size={21} /> : <Menu size={21} />}
+                </button>
+              </div>
+            </>
           )}
         </div>
-        {!user && drawer && (
-          <nav aria-label="Mobile navigation" className="absolute inset-x-0 top-full grid gap-1 border-y border-line bg-panel p-4 shadow-xl lg:hidden" onClick={() => setDrawer(false)}>
-            <NavLink className="p-2" to="/courses">Courses</NavLink>
-            <NavLink className="p-2" to="/leaderboard">Leaderboard</NavLink>
-            <NavLink className="p-2" to="/verify">Verify a certificate</NavLink>
-            <Button to="/register">Create account</Button>
-          </nav>
-        )}
+        <AnimatePresence>
+          {!user && drawer && (
+            <motion.nav
+              aria-label="Mobile navigation"
+              className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto bg-ink/97 px-5 pt-6 lg:hidden"
+              initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
+              animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
+              exit={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
+              transition={{ duration: 0.45, ease: EASE }}
+              onClick={() => setDrawer(false)}
+            >
+              {GUEST_NAV.map(({ to, label }, i) => (
+                <motion.div key={to} initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.06, duration: 0.45, ease: EASE }}>
+                  <NavLink to={to} className={({ isActive }) => cx('block border-b border-line-soft py-5 font-display text-2xl', isActive ? 'text-accent-hi' : 'text-paper')}>{label}</NavLink>
+                </motion.div>
+              ))}
+              <Button to="/register" size="lg" className="mt-8 w-full">Create account</Button>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
       <div className="flex flex-1">
         {showRail && (
-          <aside className="no-print sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 flex-col border-r border-line-soft lg:flex">
+          <aside className="no-print sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 flex-col pt-4 after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-[linear-gradient(transparent,var(--color-line)_20%,transparent_85%)] lg:flex">
             <SideNav id="rail" />
           </aside>
         )}
@@ -350,7 +404,7 @@ export function Layout() {
               onMouseDown={() => setDrawer(false)}
             >
               <motion.aside
-                className="h-full w-72 border-r border-line-soft bg-ink"
+                className="h-full w-[min(20rem,86vw)] border-r border-accent/25 bg-ink"
                 initial={{ x: '-100%' }}
                 animate={{ x: 0 }}
                 exit={{ x: '-100%' }}
@@ -369,7 +423,8 @@ export function Layout() {
             </motion.div>
           )}
         </AnimatePresence>
-        <main id="main" className="min-w-0 flex-1">
+        <main id="main" className="relative min-w-0 flex-1">
+          <div key={pageKey(shown)} className="route-sweep" aria-hidden />
           <AnimatePresence
             mode="wait"
             initial={false}
@@ -380,15 +435,15 @@ export function Layout() {
           >
             <motion.div
               key={pageKey(location.pathname)}
-              initial={{ opacity: 0, y: 12, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, x: 0, filter: 'blur(0px)', transition: { duration: 0.45, ease: EASE }, transitionEnd: { filter: 'none' } }}
-              exit={{ opacity: 0, y: -6, filter: 'blur(6px)', transition: { duration: 0.18, ease: 'easeIn' } }}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE }, transitionEnd: { transform: 'none' } }}
+              exit={{ opacity: 0, y: -10, transition: { duration: 0.2, ease: 'easeIn' } }}
             >
               <Suspense fallback={<Spinner />}>
                 {location.pathname === '/' || location.pathname.startsWith('/learn/') ? (
                   outlet
                 ) : (
-                  <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">{outlet}</div>
+                  <div className="mx-auto w-full max-w-[84rem] px-4 pt-10 pb-16 sm:px-8 lg:px-12">{outlet}</div>
                 )}
               </Suspense>
             </motion.div>

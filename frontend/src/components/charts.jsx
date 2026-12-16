@@ -5,14 +5,14 @@ import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ReferenceLine
 import { EASE, cx } from './ui'
 
 /**
- * Chart palette for the network theme, drawn on the panel surface (#0d1b22).
- * Blue and coral are the two team colours, so they stay distinguishable for the common
- * red-green colour-vision deficiencies; amber and violet are the third and fourth series.
+ * Chart palette on the panel surface (#081220), checked for colour-vision deficiencies, contrast
+ * and chroma. Red is left out on purpose: here it always means "attack" or "wrong".
  * Slots are assigned in this fixed order and follow the entity, never its rank.
  */
-export const SERIES = ['#37ebbb', '#ff6b6b', '#f2b84b', '#b48cff']
-const GRID = '#1b333c'
-const AXIS = '#9198b8'
+export const SERIES = ['#12a4d9', '#cf8124', '#9a7bf5', '#35b58c']
+const SURFACE = '#081220'
+const GRID = '#13253c'
+const AXIS = '#7c93ad'
 const TICK = { fill: AXIS, fontSize: 12 }
 
 export function Legend({ items }) {
@@ -39,7 +39,7 @@ export function ChartFrame({ title, subtitle, legend, table, children, className
           {subtitle && <p className="mt-0.5 text-sm text-mute">{subtitle}</p>}
         </div>
         {table && (
-          <button onClick={() => setShowTable((s) => !s)} className="flex shrink-0 items-center gap-1.5 rounded px-2 py-1 text-sm text-mute hover:bg-raised hover:text-paper" aria-pressed={showTable}>
+          <button onClick={() => setShowTable((s) => !s)} className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm text-mute hover:bg-raised hover:text-paper" aria-pressed={showTable}>
             <Table2 className="size-4" aria-hidden />{showTable ? 'Chart' : 'Table'}
           </button>
         )}
@@ -48,7 +48,7 @@ export function ChartFrame({ title, subtitle, legend, table, children, className
       <div className="mt-4">
         {showTable && table ? (
           <div className="max-h-72 overflow-auto">
-            <table className="w-full text-sm">
+            <table className="data-table w-full text-sm">
               <thead>
                 <tr>{table.columns.map((c) => <th key={c} className="border-b border-line px-2 py-1.5 text-left font-medium text-mute">{c}</th>)}</tr>
               </thead>
@@ -71,7 +71,7 @@ export function ChartFrame({ title, subtitle, legend, table, children, className
 function ChartTooltip({ active, payload, label, labelFormatter, valueFormatter }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-lg border border-line bg-raised px-3 py-2 text-sm shadow-xl shadow-black/40">
+    <div className="rounded-xl border border-line bg-raised/95 px-3.5 py-2.5 text-sm shadow-xl shadow-black/40">
       <p className="mb-1 text-mute">{labelFormatter ? labelFormatter(label, payload) : label}</p>
       {payload.map((p) => (
         <p key={p.dataKey} className="flex items-center gap-2 text-paper">
@@ -90,7 +90,7 @@ export function TrendChart({ data, xKey, series, height = 220, yDomain, yTicks, 
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#2b4650' }} tickFormatter={xFormatter} minTickGap={24} />
+          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#223b59' }} tickFormatter={xFormatter} minTickGap={24} />
           <YAxis tick={TICK} tickLine={false} axisLine={false} domain={yDomain} ticks={yTicks} allowDecimals={false} />
           {reference && (
             <ReferenceLine y={reference.y} stroke={AXIS} strokeDasharray="4 4" label={{ value: reference.label, position: 'insideTopRight', fill: AXIS, fontSize: 12 }} />
@@ -104,8 +104,8 @@ export function TrendChart({ data, xKey, series, height = 220, yDomain, yTicks, 
               name={s.label}
               stroke={s.color ?? SERIES[i]}
               strokeWidth={2}
-              dot={s.dots ? { r: 4, strokeWidth: 2, stroke: '#0d1b22', fill: s.color ?? SERIES[i] } : false}
-              activeDot={{ r: 5, strokeWidth: 2, stroke: '#0d1b22' }}
+              dot={s.dots ? { r: 4, strokeWidth: 2, stroke: SURFACE, fill: s.color ?? SERIES[i] } : false}
+              activeDot={{ r: 5, strokeWidth: 2, stroke: SURFACE }}
               isAnimationActive={false}
             />
           ))}
@@ -122,12 +122,12 @@ export function GroupedBars({ data, xKey, series, height = 260, yDomain, yTicks,
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 22, right: 8, bottom: 0, left: -18 }} barGap={2} barCategoryGap="28%">
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#2b4650' }} />
+          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#223b59' }} />
           <YAxis tick={TICK} tickLine={false} axisLine={false} domain={yDomain} ticks={yTicks} tickFormatter={valueFormatter} width={56} />
-          <Tooltip content={<ChartTooltip valueFormatter={valueFormatter} />} cursor={{ fill: 'rgba(147,169,189,0.08)' }} />
+          <Tooltip content={<ChartTooltip valueFormatter={valueFormatter} />} cursor={{ fill: 'rgba(112,191,255,0.07)' }} />
           {series.map((s, i) => (
             <Bar key={s.key} dataKey={s.key} name={s.label} fill={SERIES[i]} radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false}>
-              <LabelList dataKey={s.key} position="top" fill="#e6edf3" fontSize={12} formatter={valueFormatter} />
+              <LabelList dataKey={s.key} position="top" fill="#eef4fb" fontSize={12} formatter={valueFormatter} />
             </Bar>
           ))}
         </BarChart>
@@ -160,7 +160,7 @@ export function BarList({ rows, max, format = (v) => v, color = SERIES[0], marke
 /** Calendar strip of daily activity: one hue, more lessons = stronger fill. */
 export function ActivityStrip({ days }) {
   const level = (n) => (n === 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : 3)
-  const fills = ['var(--color-deep)', 'rgba(55,235,187,0.3)', 'rgba(55,235,187,0.6)', '#37ebbb']
+  const fills = ['var(--color-deep)', 'color-mix(in oklab, var(--accent) 28%, var(--color-deep))', 'color-mix(in oklab, var(--accent) 58%, var(--color-deep))', 'var(--accent)']
   return (
     <div>
       <div className="grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5 md:grid-cols-[repeat(30,minmax(0,1fr))]">

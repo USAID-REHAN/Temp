@@ -14,7 +14,7 @@ function TutorText({ text }) {
       part.startsWith('**') && part.endsWith('**') ? (
         <strong key={i} className="font-semibold text-paper">{part.slice(2, -2)}</strong>
       ) : part.startsWith('`') && part.endsWith('`') ? (
-        <code key={i} className="rounded bg-deep px-1 font-mono text-[0.9em] text-defend-hi">{part.slice(1, -1)}</code>
+        <code key={i} className="rounded bg-deep px-1 font-mono text-[0.9em] text-accent-hi">{part.slice(1, -1)}</code>
       ) : (
         <Fragment key={i}>{part}</Fragment>
       ),
@@ -35,7 +35,7 @@ function TutorText({ text }) {
     <div className="space-y-2">
       {blocks.map((b, i) =>
         b.type === 'list' ? (
-          <ul key={i} className="list-disc space-y-1 pl-5 marker:text-defend-hi">{b.items.map((it, j) => <li key={j}>{inline(it)}</li>)}</ul>
+          <ul key={i} className="list-disc space-y-1 pl-5 marker:text-accent-hi">{b.items.map((it, j) => <li key={j}>{inline(it)}</li>)}</ul>
         ) : (
           <p key={i}>{inline(b.text)}</p>
         ),
@@ -101,7 +101,7 @@ export function TutorDrawer({ lesson, open, onClose }) {
     >
       <div className="flex items-center justify-between border-b border-line-soft px-5 py-4">
         <div>
-          <h2 className="flex items-center gap-2 text-lg"><Bot className="size-5 text-defend-hi" aria-hidden />Lesson tutor</h2>
+          <h2 className="flex items-center gap-2.5 text-lg"><span className="icon-disc size-8"><Bot className="size-4" aria-hidden /></span>Lesson tutor</h2>
           <p className="text-sm text-mute">Answers come from this lesson&rsquo;s content.</p>
         </div>
         <button onClick={onClose} className="rounded-md p-1.5 text-mute hover:bg-raised hover:text-paper" aria-label="Close the tutor">
@@ -116,7 +116,7 @@ export function TutorDrawer({ lesson, open, onClose }) {
             <p className="text-[15px] text-mute">Ask anything about this lesson. For example:</p>
             <div className="mt-3 flex flex-col items-start gap-2">
               {suggestions.map((s) => (
-                <button key={s} onClick={() => ask(s)} className="rounded-[var(--radius-control)] border border-line px-3 py-2 text-left text-sm text-paper/90 hover:border-defend hover:text-defend-hi">
+                <button key={s} onClick={() => ask(s)} className="rounded-[var(--radius-control)] border border-line px-3 py-2 text-left text-sm text-paper/90 hover:border-accent hover:text-accent-hi">
                   {s}
                 </button>
               ))}
@@ -125,7 +125,7 @@ export function TutorDrawer({ lesson, open, onClose }) {
         )}
         {messages?.map((m) =>
           m.role === 'user' ? (
-            <motion.div key={m.id} initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.25 }} className="ml-10 rounded-[var(--radius-panel)] rounded-br-sm border border-defend/25 bg-defend/12 px-4 py-2.5 text-[15px]">{m.content}</motion.div>
+            <motion.div key={m.id} initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.25 }} className="ml-10 rounded-[var(--radius-panel)] rounded-br-sm border border-accent/25 bg-accent/12 px-4 py-2.5 text-[15px]">{m.content}</motion.div>
           ) : (
             <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className={cx('mr-4 text-[15px] leading-relaxed', m.error ? 'text-fail' : 'text-paper/90')}>
               <TutorText text={m.content} />
@@ -143,7 +143,7 @@ export function TutorDrawer({ lesson, open, onClose }) {
           <p className="flex items-center gap-2.5 text-sm text-mute">
             <span className="flex gap-1" aria-hidden>
               {[0, 1, 2].map((i) => (
-                <motion.span key={i} className="size-1.5 rounded-full bg-defend-hi" animate={{ opacity: [0.25, 1, 0.25] }} transition={{ duration: 1, repeat: Infinity, delay: i * 0.18 }} />
+                <motion.span key={i} className="size-1.5 rounded-full bg-accent-hi" animate={{ opacity: [0.25, 1, 0.25] }} transition={{ duration: 1, repeat: Infinity, delay: i * 0.18 }} />
               ))}
             </span>
             Reading the lesson
@@ -176,7 +176,7 @@ export function TutorDrawer({ lesson, open, onClose }) {
           placeholder="Ask about this lesson"
           className="field resize-none"
         />
-        <button type="submit" disabled={!question.trim() || asking} className="flex w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-defend text-deep transition-colors hover:bg-defend-hi disabled:opacity-40" aria-label="Send question">
+        <button type="submit" disabled={!question.trim() || asking} className="flex size-11 shrink-0 items-center justify-center self-end rounded-full bg-accent text-deep transition-[background-color,box-shadow] hover:bg-accent-hi hover:shadow-[0_0_24px_-4px_var(--accent)] disabled:opacity-40" aria-label="Send question">
           <Send className="size-4" />
         </button>
       </form>

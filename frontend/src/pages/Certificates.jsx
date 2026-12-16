@@ -21,13 +21,13 @@ export default function Certificates() {
       )}
       <div className="grid gap-5 md:grid-cols-2">
         {certs.data?.map((c) => (
-          <Link key={c.id} to={`/verify/${c.code}`} className="panel group relative flex gap-5 overflow-hidden p-6 transition-colors hover:border-defend/50">
-            <LogoMark className="size-14 shrink-0" />
-            <div className="min-w-0">
+          <Link key={c.id} to={`/verify/${c.code}`} className="panel group relative flex overflow-hidden transition-[translate,box-shadow] duration-500 ease-[var(--ease-out-quint)] hover:-translate-y-1 hover:shadow-[0_24px_60px_-30px_var(--accent)]">
+            <span className="cover-fallback flex w-24 shrink-0 items-center justify-center border-r border-line-soft sm:w-36"><LogoMark className="size-12 sm:size-16" /></span>
+            <div className="min-w-0 p-5 sm:p-6">
               <p className="text-sm text-mute">{c.categoryName}, {levelLabel[c.level]}</p>
-              <h2 className="mt-1 text-xl leading-snug group-hover:text-defend-hi">{c.courseTitle}</h2>
+              <h2 className="mt-1 text-xl leading-snug group-hover:text-accent-hi">{c.courseTitle}</h2>
               <p className="mt-2 text-sm text-mute">Issued {formatDate(c.issuedAt)}, {formatHours(c.totalMinutes)} of content</p>
-              <p className="mt-3 font-mono text-sm tracking-wider text-defend-hi">{c.code}</p>
+              <p className="mt-3 font-mono text-sm tracking-wider text-accent-hi">{c.code}</p>
             </div>
           </Link>
         ))}

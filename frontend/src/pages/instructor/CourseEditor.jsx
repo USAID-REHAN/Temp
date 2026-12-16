@@ -179,7 +179,7 @@ function SectionEditor({ s, i, count, errors, onChange, onMove, onRemove }) {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <span className="font-display text-faint">{i + 1}</span>
-          <div className="flex rounded-[var(--radius-control)] border border-line p-0.5" role="radiogroup" aria-label={`Section ${i + 1} type`}>
+          <div className="flex rounded-full border border-line p-0.5" role="radiogroup" aria-label={`Section ${i + 1} type`}>
             {KINDS.map((k) => (
               <button
                 key={k.value}
@@ -187,7 +187,7 @@ function SectionEditor({ s, i, count, errors, onChange, onMove, onRemove }) {
                 role="radio"
                 aria-checked={s.kind === k.value}
                 onClick={() => set({ kind: k.value, codeLanguage: k.value === 'CODE' && !s.codeLanguage ? 'python' : s.codeLanguage })}
-                className={cx('flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-sm', s.kind === k.value ? 'bg-raised text-paper' : 'text-mute hover:text-paper')}
+                className={cx('flex items-center gap-1.5 rounded-full px-3 py-1 text-sm transition-colors', s.kind === k.value ? 'bg-accent/15 text-paper' : 'text-mute hover:text-paper')}
               >
                 <k.icon className="size-3.5" aria-hidden />{k.label}
               </button>
@@ -526,7 +526,7 @@ function LessonList({ course, onEdit, onAdd, reload }) {
         <>
           <ol className="panel divide-y divide-line-soft">
             {course.lessons.map((l) => (
-              <li key={l.id} className="flex items-center gap-4 px-4 py-3">
+              <li key={l.id} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-accent/[0.05] sm:gap-4">
                 <span className="w-7 shrink-0 text-right font-display text-faint">{l.position}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate">{l.title}</p>
@@ -607,7 +607,7 @@ function EditCourse({ slug }) {
             <StatusBadge status={c.status} />
             <span className="text-sm text-mute">{c.lessons.length} {c.lessons.length === 1 ? 'lesson' : 'lessons'}, {formatHours(c.totalMinutes)}</span>
           </div>
-          <h1 className="mt-2 text-3xl">{c.title}</h1>
+          <h1 className="silver mt-3 text-[2rem] sm:text-[2.8rem]">{c.title}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" icon={Eye} to={`/courses/${c.slug}`}>Preview</Button>
@@ -690,8 +690,8 @@ function NewCourse() {
       <Link to="/studio" className="mb-4 inline-flex items-center gap-1.5 text-mute hover:text-paper">
         <ArrowLeft className="size-4" aria-hidden />Instructor studio
       </Link>
-      <h1 className="text-3xl sm:text-4xl">New course</h1>
-      <p className="mt-2 mb-8 text-mute">Start with the basics. You add lessons and quizzes next, then send the course for review.</p>
+      <h1 className="silver text-[2.4rem] sm:text-[3.4rem]">New course</h1>
+      <p className="mt-4 mb-9 max-w-xl text-[17px] text-mute">Start with the basics. You add lessons and quizzes next, then send the course for review.</p>
       <CourseForm />
     </div>
   )

@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom'
 import { CourseCard } from '../components/CourseCard'
 import { Button, EASE, EmptyState, ErrorState, PageHeader, Skeleton, cx } from '../components/ui'
 import { useApi, useDocumentTitle } from '../lib/hooks'
+import { sideOf, useSide } from '../lib/side'
 
 const LEVELS = [
   { value: '', label: 'All levels' },
@@ -28,6 +29,7 @@ export default function Catalog() {
   const level = params.get('level') ?? ''
   const sort = params.get('sort') ?? 'popular'
   const page = Number(params.get('page') ?? 1)
+  useSide(sideOf(category))
   const [query, setQuery] = useState(search)
   const [prevSearch, setPrevSearch] = useState(search)
   if (search !== prevSearch) {
@@ -68,33 +70,33 @@ export default function Catalog() {
             update({ search: query.trim() })
           }}
         >
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" aria-hidden />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by title, topic or tag" aria-label="Search courses" className="field h-11 pl-9" />
+          <Search className="pointer-events-none absolute top-1/2 left-4 size-[1.1rem] -translate-y-1/2 text-accent" aria-hidden />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by title, topic or tag" aria-label="Search courses" className="field h-12 rounded-full pl-11" />
         </form>
         <div className="flex gap-3">
           <label className="sr-only" htmlFor="level">Level</label>
-          <select id="level" value={level} onChange={(e) => update({ level: e.target.value })} className="field h-11 w-auto">
+          <select id="level" value={level} onChange={(e) => update({ level: e.target.value })} className="field h-12 w-auto flex-1 rounded-full pl-5 sm:flex-none">
             {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
           </select>
           <label className="sr-only" htmlFor="sort">Sort by</label>
-          <select id="sort" value={sort} onChange={(e) => update({ sort: e.target.value })} className="field h-11 w-auto">
+          <select id="sort" value={sort} onChange={(e) => update({ sort: e.target.value })} className="field h-12 w-auto flex-1 rounded-full pl-5 sm:flex-none">
             {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
         </div>
       </div>
 
-      <div className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-2" role="group" aria-label="Filter by track">
+      <div className="-mx-4 mt-5 flex gap-1.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by track">
         {[{ slug: '', name: 'All tracks' }, ...(categories.data ?? [])].map((c) => (
           <button
             key={c.slug || 'all'}
             onClick={() => update({ category: c.slug })}
             aria-pressed={category === c.slug}
             className={cx(
-              'relative shrink-0 rounded-full border px-3.5 py-1.5 text-sm whitespace-nowrap transition-colors',
-              category === c.slug ? 'border-transparent text-deep' : 'border-line text-mute hover:border-faint hover:text-paper',
+              'relative shrink-0 rounded-full px-4 py-2 text-sm whitespace-nowrap ring-1 ring-inset transition-[color,box-shadow]',
+              category === c.slug ? 'text-deep ring-transparent' : 'text-mute ring-line-soft hover:text-paper hover:ring-accent/50',
             )}
           >
-            {category === c.slug && <motion.span layoutId="track-pill" className="absolute inset-0 rounded-full bg-defend" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+            {category === c.slug && <motion.span layoutId="track-pill" className="absolute inset-0 rounded-full bg-accent shadow-[0_0_26px_-6px_var(--accent)]" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
             <span className="relative font-medium">{c.name}</span>
             {c.courseCount != null && <span className={cx('relative ml-1.5', category === c.slug ? 'text-deep/60' : 'text-faint')}>{c.courseCount}</span>}
           </button>
@@ -117,7 +119,7 @@ export default function Catalog() {
               Try a broader search term, or remove the track and level filters.
             </EmptyState>
           ) : (
-            <div className={cx('grid gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3', courses.loading && data && 'opacity-50')}>
+            <div className={cx('grid gap-x-5 gap-y-6 transition-opacity sm:grid-cols-2 xl:grid-cols-3', courses.loading && data && 'opacity-50')}>
               {data ? (
                 <AnimatePresence mode="popLayout" initial={false}>
                   {data.items.map((c, i) => (

@@ -16,11 +16,11 @@ import { useApi, useDocumentTitle } from '../../lib/hooks'
 
 function Kpis({ items }) {
   return (
-    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-panel)] border border-line-soft bg-line-soft sm:grid-cols-3 xl:grid-cols-6">
+    <dl className="stat-grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
       {items.map(([k, v, note]) => (
-        <div key={k} className="bg-panel p-4">
+        <div key={k} className="lit px-4 py-5 sm:px-5">
           <dt className="text-sm text-mute">{k}</dt>
-          <dd className="mt-1 font-display text-2xl font-semibold tabular-nums">{v}</dd>
+          <dd className="mt-2 font-display text-[1.9rem] leading-tight font-medium">{v}</dd>
           {note && <dd className="mt-0.5 text-sm text-faint">{note}</dd>}
         </div>
       ))}
@@ -74,7 +74,7 @@ function Overview() {
         <section className="panel p-5" aria-labelledby="top-courses">
           <h3 id="top-courses" className="text-lg">Most-enrolled courses</h3>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[30rem] text-[15px]">
+            <table className="data-table w-full min-w-[30rem] text-[15px]">
               <thead>
                 <tr className="border-b border-line text-left text-sm text-mute">
                   <th className="py-2 pr-4 font-medium">Course</th>
@@ -228,11 +228,11 @@ function UsersTab() {
     <div>
       <div className="mb-4 flex flex-wrap gap-3">
         <div className="relative min-w-[16rem] flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" aria-hidden />
+          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-accent" aria-hidden />
           <label htmlFor="user-search" className="sr-only">Search users</label>
           <input
             id="user-search"
-            className="field pl-9"
+            className="field rounded-full pl-11"
             placeholder="Search by name or email"
             value={search}
             onChange={(e) => {
@@ -244,7 +244,7 @@ function UsersTab() {
         <label htmlFor="user-role" className="sr-only">Role</label>
         <select
           id="user-role"
-          className="field w-auto"
+          className="field w-auto rounded-full pl-5"
           value={role}
           onChange={(e) => {
             setRole(e.target.value)
@@ -260,7 +260,7 @@ function UsersTab() {
       {!d && !users.error && <Spinner label="Loading users" />}
       {d && (
         <div className={cx('panel overflow-x-auto transition-opacity', users.loading && 'opacity-60')}>
-          <table className="w-full min-w-[38rem] text-[15px]">
+          <table className="data-table w-full min-w-[38rem] text-[15px]">
             <thead>
               <tr className="border-b border-line text-left text-sm text-mute">
                 <th className="px-4 py-3 font-medium">User</th>
@@ -279,7 +279,7 @@ function UsersTab() {
                       <span className="flex items-center gap-3" title={u.email}>
                         <Avatar user={u} size="size-8" />
                         <span className="min-w-0">
-                          <span className="block truncate font-medium">{u.fullName}{self && <span className="ml-2 text-sm text-defend-hi">(you)</span>}</span>
+                          <span className="block truncate font-medium">{u.fullName}{self && <span className="ml-2 text-sm text-accent-hi">(you)</span>}</span>
                           <span className="block truncate text-sm text-mute">{u.email}</span>
                         </span>
                       </span>
@@ -372,7 +372,7 @@ function Evaluation() {
               role="radio"
               aria-checked={k === n}
               onClick={() => setK(n)}
-              className={cx('h-9 w-11 rounded-[var(--radius-control)] border text-sm', k === n ? 'border-defend bg-defend/10 text-paper' : 'border-line text-mute hover:text-paper')}
+              className={cx('h-10 w-12 rounded-full border text-sm transition-colors', k === n ? 'border-accent bg-accent/15 text-paper' : 'border-line text-mute hover:text-paper')}
             >
               {n}
             </button>
@@ -408,9 +408,9 @@ function Evaluation() {
               const base = ev.data.popularityBaseline[m.key]
               const lift = base > 0 ? model / base : null
               return (
-                <div key={m.key} className="panel p-4">
+                <div key={m.key} className="panel p-5">
                   <dt className="text-sm text-mute">{m.label}</dt>
-                  <dd className="mt-1 font-display text-2xl font-semibold tabular-nums">{pct(model)}</dd>
+                  <dd className="mt-2 font-display text-3xl font-medium">{pct(model)}</dd>
                   <dd className="text-sm text-mute">{lift ? `${lift.toFixed(1)}x the baseline (${pct(base)})` : `Baseline ${pct(base)}`}</dd>
                   <dd className="mt-2 text-sm text-faint">{m.help}</dd>
                 </div>
