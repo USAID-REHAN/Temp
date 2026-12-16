@@ -212,9 +212,9 @@ function SearchTrigger({ className }) {
       aria-label="Search courses (Ctrl+K)"
     >
       <Search className="size-4 transition-colors group-hover:text-accent" aria-hidden />
-      <span className="flex-1">Search courses</span>
-      <span className="kbd">{isMac ? '⌘' : 'Ctrl'}</span>
-      <span className="kbd">K</span>
+      <span className="flex-1 truncate">Search courses</span>
+      <span className="kbd md:max-lg:hidden">{isMac ? '⌘' : 'Ctrl'}</span>
+      <span className="kbd md:max-lg:hidden">K</span>
     </button>
   )
 }
